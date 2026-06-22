@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flora AI — FlowCare 🌸</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .chatbot-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; height: calc(100vh - 140px); }
+    .chat-sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .flora-profile { text-align: center; padding: 20px; background: var(--gradient); border-radius: var(--radius); color: white; }
+    .flora-avatar { font-size: 60px; display: block; margin-bottom: 8px; }
+    .flora-name { font-size: 18px; font-weight: 800; }
+    .flora-desc { font-size: 12px; opacity: 0.85; margin-top: 4px; line-height: 1.5; }
+    .mode-card { background: white; border-radius: var(--radius); padding: 16px; border: 2px solid var(--pink-soft); }
+    .mode-title { font-size: 13px; font-weight: 700; color: var(--text-mid); margin-bottom: 10px; }
+    .mode-option { padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+    .mode-option.active { background: var(--pink-soft); color: var(--pink-deep); border: 2px solid var(--pink-border); }
+    .mode-option:not(.active) { color: var(--text-mid); border: 2px solid transparent; }
+    .mode-option:hover { background: var(--pink-pale); }
+    .suggestions { background: white; border-radius: var(--radius); padding: 16px; border: 2px solid var(--pink-soft); }
+    .suggestion-chip { padding: 8px 12px; background: var(--pink-pale); border-radius: 20px; font-size: 12px; cursor: pointer; margin-bottom: 6px; color: var(--text-mid); font-weight: 500; transition: all 0.2s; display: block; }
+    .suggestion-chip:hover { background: var(--pink-soft); color: var(--pink-deep); }
+    .chat-main { background: white; border-radius: var(--radius); border: 2px solid var(--pink-soft); display: flex; flex-direction: column; overflow: hidden; }
+    .chat-header { padding: 16px 20px; border-bottom: 2px solid var(--pink-soft); display: flex; align-items: center; gap: 12px; }
+    .vent-mode-banner { background: linear-gradient(135deg, #FCE4F0, #F8BBD0); padding: 12px 20px; font-size: 13px; font-weight: 600; color: var(--pink-deep); display: none; align-items: center; gap: 8px; }
+    .typing-indicator { display: none; align-items: center; gap: 8px; padding: 12px 16px; }
+    .typing-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pink-border); animation: typingBounce 1.2s ease-in-out infinite; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+  </style>
+</head>
+<body>
+  <div id="navbarMount"></div>
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+    <main class="main-content page-enter" style="padding:20px">
+      <div class="section-header" style="margin-bottom:16px">
+        <div class="section-title">🤖 Flora — Your AI Wellness Companion</div>
+        <div class="section-subtitle">Ask anything about your health. Or just vent. Flora is always here.</div>
+      </div>
+
+      <div class="chatbot-layout">
+        <!-- Chat Sidebar -->
+        <div class="chat-sidebar">
+          <div class="flora-profile">
+            <span class="flora-avatar">🌸</span>
+            <div class="flora-name">Flora</div>
+            <div class="flora-desc">Your empathetic AI wellness companion — always here, never judging</div>
+          </div>
+
+          <div class="mode-card">
+            <div class="mode-title">💬 Chat Mode</div>
+            <div class="mode-option active" id="modeChat" onclick="setMode('chat')">
+              <span>🩺</span>
+              <div>
+                <div>Health Assistant</div>
+                <div style="font-size:11px;opacity:0.7;margin-top:2px">Ask health questions</div>
+              </div>
+            </div>
+            <div class="mode-option" id="modeVent" onclick="setMode('vent')">
+              <span>💜</span>
+              <div>
+                <div>Vent Mode</div>
+                <div style="font-size:11px;opacity:0.7;margin-top:2px">Just want to be heard</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="suggestions">
+            <div class="mode-title">💡 Try asking...</div>
+            <span class="suggestion-chip" onclick="sendSuggestion(this)">Why do I get cramps every month?</span>
+            <span class="suggestion-chip" onclick="sendSuggestion(this)">What foods help with PCOS?</span>
+            <span class="suggestion-chip" onclick="sendSuggestion(this)">My period is delayed by 10 days</span>
+            <span class="suggestion-chip" onclick="sendSuggestion(this)">How to manage PMS mood swings?</span>
+            <span class="suggestion-chip" onclick="sendSuggestion(this)">Best yoga poses for period pain</span>
+            <span class="suggestion-chip" onclick="sendSuggestion(this)">Why am I so tired before my period?</span>
+          </div>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="chat-main">
+          <div class="chat-header">
+            <div style="width:40px;height:40px;background:var(--gradient);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">🌸</div>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--text-dark)">Flora</div>
+              <div style="font-size:12px;color:var(--success);display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;background:var(--success);border-radius:50%;display:inline-block"></span>Always here for you</div>
+            </div>
+            <div style="margin-left:auto;font-size:12px;font-weight:600;color:var(--pink-mid)" id="modeLabel">💬 Health Mode</div>
+          </div>
+
+          <div class="vent-mode-banner" id="ventBanner">
+            <span>💜</span>
+            <span>Vent Mode is ON — Flora is just here to listen. No advice, just support.</span>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <!-- Welcome message -->
+            <div class="chat-message bot">
+              <div class="chat-avatar">🌸</div>
+              <div class="chat-bubble">
+                Hi! I'm Flora, your wellness companion here at FlowCare 🌸<br/><br/>
+                You can ask me anything about your health — period questions, PCOS guidance, diet tips, or just how you're feeling. I'm here with zero judgment.<br/><br/>
+                Or if you just need to vent and be heard — switch to <strong>Vent Mode</strong> and I'll simply listen. 💜
+              </div>
+            </div>
+          </div>
+
+          <div class="typing-indicator" id="typingIndicator">
+            <div class="chat-avatar">🌸</div>
+            <div style="background:var(--pink-pale);padding:12px 16px;border-radius:18px;border-bottom-left-radius:4px;display:flex;gap:4px">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+
+          <div class="chat-input-area">
+            <div class="chat-input-row">
+              <input type="text" id="chatInput" class="form-input" placeholder="Ask Flora anything... 🌸" onkeydown="if(event.key==='Enter')sendMessage()"/>
+              <button onclick="sendMessage()" class="btn btn-primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    const user = API.getUser();
+    document.getElementById('navbarMount').innerHTML = buildNavbar('chatbot');
+    document.getElementById('sidebarMount').innerHTML = buildSidebar('chatbot');
+    document.body.insertAdjacentHTML('beforeend', buildMobileNav('chatbot'));
+
+    let currentMode = 'chat';
+
+    // Proactive support based on mood
+    const mood = user.avatar && user.avatar.mood ? user.avatar.mood : 'happy';
+    const negativeMoods = ['sad', 'anxious', 'irritable', 'tired'];
+    
+    if (negativeMoods.includes(mood)) {
+      document.getElementById('chatMessages').innerHTML = `
+        <div class="chat-message bot">
+          <div class="chat-avatar">🌸</div>
+          <div class="chat-bubble">
+            Hey ${user.name || 'there'}, I noticed you're feeling a bit ${mood === 'tired' ? 'exhausted' : 'down/anxious'} today. 🥺<br/><br/>
+            I'm right here to listen. You can switch to <strong>Vent Mode</strong> using the button on the left, and tell me what's on your mind. No advice, just support. 💜
+          </div>
+        </div>
+      `;
+      // Highlight vent mode
+      document.getElementById('modeVent').style.borderColor = 'var(--pink-deep)';
+      document.getElementById('modeVent').style.boxShadow = '0 0 10px rgba(255, 72, 142, 0.2)';
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('modeChat').classList.toggle('active', mode === 'chat');
+      document.getElementById('modeVent').classList.toggle('active', mode === 'vent');
+      document.getElementById('ventBanner').style.display = mode === 'vent' ? 'flex' : 'none';
+      document.getElementById('modeLabel').textContent = mode === 'vent' ? '💜 Vent Mode' : '💬 Health Mode';
+      document.getElementById('chatInput').placeholder = mode === 'vent' ? 'Tell Flora how you feel... she\'s listening 💜' : 'Ask Flora anything... 🌸';
+
+      if (mode === 'vent') {
+        appendMessage('bot', `Vent Mode is on 💜 I'm here — no advice, no redirecting. Just tell me how you're feeling. I'm listening.`);
+      } else {
+        appendMessage('bot', 'Health Mode is on 🩺 Ask me anything about your period, symptoms, diet, or wellness. I\'m here to help!');
+      }
+    }
+
+    function appendMessage(role, text) {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `chat-message ${role}`;
+      const userInitial = (user.name || 'U')[0].toUpperCase();
+      div.innerHTML = `
+        ${role === 'bot' ? '<div class="chat-avatar">🌸</div>' : ''}
+        <div class="chat-bubble">${text}</div>
+        ${role === 'user' ? `<div class="chat-avatar" style="background:var(--gradient);color:white">${userInitial}</div>` : ''}`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendSuggestion(el) {
+      document.getElementById('chatInput').value = el.textContent;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = '';
+
+      appendMessage('user', message);
+
+      // Show typing
+      const typing = document.getElementById('typingIndicator');
+      typing.style.display = 'flex';
+      document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+
+      try {
+        // Get current phase for context
+        let phase = 'unknown';
+        try { const p = await API.get('/cycle/phase'); phase = p.phase; } catch(e) {}
+
+        const data = await API.post('/chatbot/message', {
+          message,
+          mode: currentMode,
+          condition: user.condition || 'general',
+          phase
+        });
+
+        typing.style.display = 'none';
+        appendMessage('bot', data.reply);
+      } catch(e) {
+        typing.style.display = 'none';
+        appendMessage('bot', "I'm here with you 💜 Could you try sending that again?");
+      }
+    }
+  </script>
+</body>
+</html>

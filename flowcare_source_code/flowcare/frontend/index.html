@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowCare 🌸 — Your Period, Your Power</title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #FFF0F8 0%, #FDF0F5 50%, #F8E8FF 100%);
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .hero-container {
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-left h1 {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-dark);
+    }
+
+    .hero-left h1 span {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-left p {
+      font-size: 16px;
+      color: var(--text-mid);
+      margin: 20px 0 32px;
+      line-height: 1.7;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .hero-badge {
+      background: white;
+      border: 2px solid var(--pink-soft);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pink-deep);
+    }
+
+    .hero-right {
+      background: white;
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(123, 17, 85, 0.15);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 28px;
+      background: var(--pink-pale);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+      color: var(--text-mid);
+      border: none;
+      background: transparent;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .auth-tab.active {
+      background: var(--gradient);
+      color: white;
+      box-shadow: 0 2px 8px rgba(181, 23, 78, 0.3);
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .conditions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .condition-option {
+      padding: 10px;
+      border: 2px solid var(--pink-border);
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s;
+      color: var(--text-mid);
+    }
+
+    .condition-option:hover {
+      border-color: var(--pink-mid);
+      color: var(--pink-deep);
+    }
+
+    .condition-option.selected {
+      border-color: var(--pink-mid);
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--text-light);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--pink-border);
+    }
+
+    .features-preview {
+      margin-top: 40px;
+    }
+
+    .features-preview h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feature-pill {
+      background: white;
+      border: 2px solid var(--pink-soft);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-mid);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .hero-container {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-left h1 {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-left">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+          <span style="font-size:36px">🌸</span>
+          <span
+            style="font-size:28px;font-weight:800;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">FlowCare</span>
+        </div>
+        <h1>Your Period.<br /><span>Your Power.</span></h1>
+        <p>The first gamified menstrual wellness platform built for Indian women. Track, learn, and grow healthier —
+          every single day of your cycle.</p>
+        <div class="hero-badges">
+          <span class="hero-badge">🎮 Duolingo-Style Streaks</span>
+          <span class="hero-badge">🤖 Flora AI Chatbot</span>
+          <span class="hero-badge">🍛 Indian Diet Plans</span>
+          <span class="hero-badge">💕 Vent Mode</span>
+          <span class="hero-badge">🏥 PCOS Support</span>
+        </div>
+        <div class="features-preview">
+          <h3>Everything you need</h3>
+          <div class="feature-pills">
+            <span class="feature-pill">📅 Cycle Tracking</span>
+            <span class="feature-pill">🧘 Yoga Routines</span>
+            <span class="feature-pill">😊 Mood Journal</span>
+            <span class="feature-pill">🏆 Badges & Rewards</span>
+            <span class="feature-pill">📊 Health Insights</span>
+            <span class="feature-pill">⏰ Delayed Support</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div style="text-align:center;margin-bottom:24px">
+          <div style="font-size:40px;margin-bottom:8px">🌸</div>
+          <h2 style="font-size:22px;font-weight:800;color:var(--text-dark)">Welcome to FlowCare</h2>
+          <p style="font-size:13px;color:var(--text-light);margin-top:4px">Think Duolingo — but for your period health
+          </p>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab" onclick="switchTab('register')">Get Started</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm" class="auth-form active">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="loginEmail" class="form-input" placeholder="your@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="loginPassword" class="form-input" placeholder="Your password" />
+          </div>
+          <button onclick="login()" class="btn btn-primary btn-full btn-lg" id="loginBtn">Sign In 🌸</button>
+          <div class="divider">New here?</div>
+          <button onclick="switchTab('register')" class="btn btn-outline btn-full">Create your FlowCare account</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" class="auth-form">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" id="regName" class="form-input" placeholder="What should Flora call you?" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="regEmail" class="form-input" placeholder="your@email.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="regPassword" class="form-input" placeholder="Create a strong password" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="number" id="regAge" class="form-input" placeholder="Your age" min="10" max="60" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">My Health Profile</label>
+            <div class="conditions-grid" id="conditionGrid">
+              <div class="condition-option selected" data-value="general" onclick="selectCondition(this)">🌸 General
+                Wellness</div>
+              <div class="condition-option" data-value="pcos" onclick="selectCondition(this)">🔵 PCOS</div>
+              <div class="condition-option" data-value="endometriosis" onclick="selectCondition(this)">🟣 Endometriosis
+              </div>
+              <div class="condition-option" data-value="thyroid" onclick="selectCondition(this)">🟡 Thyroid</div>
+              <div class="condition-option" data-value="irregular" onclick="selectCondition(this)">🔴 Irregular Cycles
+              </div>
+            </div>
+          </div>
+          <button onclick="register()" class="btn btn-primary btn-full btn-lg" id="registerBtn">Start My Journey
+            🌸</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (API.getToken()) window.location.href = '/dashboard';
+
+    let selectedCondition = 'general';
+
+    function switchTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+      document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+      document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+    }
+
+    function selectCondition(el) {
+      document.querySelectorAll('.condition-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedCondition = el.dataset.value;
+    }
+
+    async function login() {
+      const btn = document.getElementById('loginBtn');
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) return showToast('Please fill in all fields', 'error');
+      btn.textContent = 'Signing in...'; btn.disabled = true;
+      try {
+        const data = await API.post('/auth/login', { email, password });
+        API.setAuth(data.token, data.user);
+        showToast('Welcome back! 🌸', 'success');
+        setTimeout(() => window.location.href = '/dashboard', 800);
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.textContent = 'Sign In 🌸'; btn.disabled = false;
+      }
+    }
+
+    async function register() {
+      const btn = document.getElementById('registerBtn');
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const age = document.getElementById('regAge').value;
+      if (!name || !email || !password) return showToast('Please fill in all fields', 'error');
+      btn.textContent = 'Creating account...'; btn.disabled = true;
+      try {
+        const data = await API.post('/auth/register', { name, email, password, age: parseInt(age), condition: selectedCondition });
+        API.setAuth(data.token, data.user);
+        showToast(`Welcome to FlowCare, ${name}! 🌸`, 'success');
+        setTimeout(() => window.location.href = '/avatar-setup', 800);
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.textContent = 'Start My Journey 🌸'; btn.disabled = false;
+      }
+    }
+
+    // Allow Enter key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (document.getElementById('loginForm').classList.contains('active')) login();
+        else register();
+      }
+    });
+  </script>
+</body>
+
+</html>

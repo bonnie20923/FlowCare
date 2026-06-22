@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Insights — FlowCare 🌸</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .insight-card { border-left: 4px solid var(--pink-mid); padding: 16px 20px; background: var(--pink-pale); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 12px; }
+    .insight-type { font-size: 11px; font-weight: 800; color: var(--pink-mid); text-transform: uppercase; letter-spacing: 1px; }
+    .insight-message { font-size: 14px; color: var(--text-dark); margin-top: 6px; line-height: 1.6; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--pink-pale); }
+    .stat-row-label { font-size: 13px; color: var(--text-mid); }
+    .stat-row-value { font-size: 14px; font-weight: 700; color: var(--pink-deep); }
+    .no-data-card { text-align: center; padding: 40px; }
+    .no-data-card .no-data-emoji { font-size: 48px; margin-bottom: 16px; display: block; }
+    .no-data-card h3 { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+    .no-data-card p { font-size: 14px; color: var(--text-light); margin-top: 8px; }
+    .tip-item { display: flex; gap: 12px; padding: 12px; background: var(--pink-pale); border-radius: var(--radius-sm); margin-bottom: 8px; }
+    .tip-icon { font-size: 20px; flex-shrink: 0; }
+    .tip-text { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div id="navbarMount"></div>
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+    <main class="main-content page-enter">
+      <div class="section-header">
+        <div class="section-title">📊 My Health Insights</div>
+        <div class="section-subtitle">Patterns, trends, and personalised intelligence from your data</div>
+      </div>
+
+      <!-- Cycle Summary -->
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card">
+          <div class="card-title">📅 Cycle Summary</div>
+          <div id="cycleSummary"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">❤️ Health Score Breakdown</div>
+          <div id="scoreSummary"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+      </div>
+
+      <!-- Pattern Insights -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">🧠 Your Personal Patterns</div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:16px">FlowCare analyses your logged data to surface patterns unique to you. The more you log, the smarter it gets!</p>
+        <div id="patternsContainer"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+
+      <!-- Condition Tips -->
+      <div class="card">
+        <div class="card-title" id="conditionTipsTitle">🌸 Personalised Tips For You</div>
+        <div id="conditionTips"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    const user = API.getUser();
+    document.getElementById('navbarMount').innerHTML = buildNavbar('insights');
+    document.getElementById('sidebarMount').innerHTML = buildSidebar('insights');
+    document.body.insertAdjacentHTML('beforeend', buildMobileNav('insights'));
+
+    const CONDITION_TIPS = {
+      general: [
+        { icon: '🌙', text: 'Track your cycle for at least 3 months to identify your unique patterns and get the most accurate predictions.' },
+        { icon: '🍛', text: 'Eating iron-rich foods like rajma, palak, and dates during your period replenishes blood loss and reduces fatigue.' },
+        { icon: '💧', text: 'Drink at least 2.5 litres of warm water daily during your cycle — hydration directly reduces cramp severity.' },
+        { icon: '🧘', text: 'Gentle yoga during menstruation (child\'s pose, butterfly pose) reduces cramps more effectively than painkillers for mild pain.' },
+        { icon: '😴', text: 'Your body needs 1-2 extra hours of sleep during the menstrual phase. Honour that need — rest is not laziness.' },
+      ],
+      pcos: [
+        { icon: '🥗', text: 'A low-glycemic diet is the single most impactful lifestyle change for PCOS. Replace white rice with brown rice or ragi whenever possible.' },
+        { icon: '🏃‍♀️', text: 'Walk 30 minutes daily — this alone improves insulin resistance and can help regularise cycles in PCOS over 3-6 months.' },
+        { icon: '🍵', text: 'Spearmint tea twice daily has clinical evidence for reducing testosterone levels in PCOS — try it for 30 days consistently.' },
+        { icon: '😴', text: 'Poor sleep dramatically worsens PCOS symptoms. Aim for 8 hours at a fixed time every night — your hormones follow a clock.' },
+        { icon: '🧘', text: 'Stress management is non-negotiable for PCOS. High cortisol directly worsens insulin resistance and hormonal imbalance.' },
+        { icon: '🌻', text: 'Seed cycling (pumpkin + flax seeds in follicular phase, sesame + sunflower in luteal) supports natural hormone balance — try for 3 months.' },
+      ],
+      endometriosis: [
+        { icon: '🥦', text: 'An anti-inflammatory diet is essential — increase omega-3 rich foods (flaxseeds, walnuts) and reduce red meat and dairy.' },
+        { icon: '💊', text: 'Track your pain levels consistently — this data is invaluable for your gynaecologist in managing your treatment plan.' },
+        { icon: '🧘', text: 'Gentle yoga and swimming are the best exercises during flare-ups. Avoid high-impact exercise when pain is present.' },
+        { icon: '😴', text: 'Prioritise rest without guilt — endometriosis causes genuine fatigue that requires extra recovery time.' },
+      ],
+      thyroid: [
+        { icon: '🥚', text: 'Selenium-rich foods (eggs, sunflower seeds) support thyroid function. Include them 3-4 times per week.' },
+        { icon: '🚫', text: 'Raw cruciferous vegetables (cabbage, cauliflower) can suppress thyroid function when eaten in large quantities — cook them instead.' },
+        { icon: '☀️', text: 'Vitamin D deficiency is strongly linked to thyroid disorders. Get 15-20 minutes of morning sunlight daily.' },
+        { icon: '📊', text: 'Keep a consistent medication schedule — thyroid medication works best taken at the same time every day on an empty stomach.' },
+      ],
+      irregular: [
+        { icon: '📅', text: 'Log every period, even irregular ones — over time this builds a picture of YOUR normal pattern, not a textbook average.' },
+        { icon: '⚖️', text: 'Significant weight changes (gaining or losing) are a leading cause of irregular cycles. Maintain a stable, nourishing diet.' },
+        { icon: '🧘', text: 'Chronic stress is the most common overlooked cause of irregular cycles. Daily stress management is a medical intervention.' },
+        { icon: '💊', text: 'If cycles are irregular for more than 3 consecutive months, consult a gynaecologist — it is always better to investigate early.' },
+      ]
+    };
+
+    async function loadAll() {
+      // Cycle summary
+      try {
+        const phase = await API.get('/cycle/phase');
+        const history = await API.get('/cycle/history');
+        const predictions = await API.get('/cycle/predict');
+        document.getElementById('cycleSummary').innerHTML = `
+          <div class="stat-row"><span class="stat-row-label">Current Phase</span><span class="stat-row-value">${PHASE_INFO[phase.phase]?.label || 'Not tracked'}</span></div>
+          <div class="stat-row"><span class="stat-row-label">Cycle Day</span><span class="stat-row-value">${phase.day ? 'Day ' + phase.day : 'Not tracked'}</span></div>
+          <div class="stat-row"><span class="stat-row-label">Next Period</span><span class="stat-row-value">${predictions[0] ? formatDate(predictions[0].date) : 'Log period first'}</span></div>
+          <div class="stat-row"><span class="stat-row-label">Periods Logged</span><span class="stat-row-value">${history.length} cycles</span></div>
+          <div class="stat-row" style="border:none"><span class="stat-row-label">Status</span><span class="stat-row-value" style="color:${phase.isDelayed?'var(--danger)':'var(--success)'}">${phase.isDelayed ? '⚠️ Delayed' : '✅ On Track'}</span></div>`;
+      } catch(e) {
+        document.getElementById('cycleSummary').innerHTML = '<div class="alert alert-info">Log your period to see cycle summary 📅</div>';
+      }
+
+      // Score summary
+      const g = user.gamification || {};
+      document.getElementById('scoreSummary').innerHTML = `
+        <div class="stat-row"><span class="stat-row-label">Health Score</span><span class="stat-row-value">${g.healthScore || 50}/100</span></div>
+        <div class="stat-row"><span class="stat-row-label">Overall Streak</span><span class="stat-row-value">🔥 ${g.streaks?.overall || 0} days</span></div>
+        <div class="stat-row"><span class="stat-row-label">Total XP</span><span class="stat-row-value">⭐ ${g.xp || 0} XP</span></div>
+        <div class="stat-row"><span class="stat-row-label">Level</span><span class="stat-row-value">🌸 Level ${g.level || 1}</span></div>
+        <div class="stat-row" style="border:none"><span class="stat-row-label">Badges Earned</span><span class="stat-row-value">🏆 ${g.badges?.length || 0} badges</span></div>`;
+
+      // Patterns
+      try {
+        const patterns = await API.get('/symptoms/patterns');
+        if (!patterns.hasEnoughData) {
+          document.getElementById('patternsContainer').innerHTML = `
+            <div class="no-data-card">
+              <span class="no-data-emoji">🌱</span>
+              <h3>Keep logging to unlock insights!</h3>
+              <p>${patterns.message}</p>
+              <a href="/tracker" class="btn btn-primary" style="margin-top:16px">Start Logging 📅</a>
+            </div>`;
+        } else {
+          document.getElementById('patternsContainer').innerHTML = patterns.insights.map(i => `
+            <div class="insight-card">
+              <div class="insight-type">${i.type === 'cramps' ? '🤕 Cramps Pattern' : i.type === 'fatigue' ? '😴 Energy Pattern' : '😊 Mood Pattern'}</div>
+              <div class="insight-message">${i.message}</div>
+            </div>`).join('') + `<p style="font-size:12px;color:var(--text-light);margin-top:8px">Based on ${patterns.totalDaysLogged} days of logged data</p>`;
+        }
+      } catch(e) {
+        document.getElementById('patternsContainer').innerHTML = '<div class="alert alert-info">Log symptoms regularly to unlock pattern insights 🧠</div>';
+      }
+
+      // Condition tips
+      const condition = user.condition || 'general';
+      const tips = CONDITION_TIPS[condition] || CONDITION_TIPS.general;
+      const conditionLabel = { general: '🌸 General Wellness', pcos: '🔵 PCOS', endometriosis: '🟣 Endometriosis', thyroid: '🟡 Thyroid', irregular: '🔴 Irregular Cycles' };
+      document.getElementById('conditionTipsTitle').textContent = `💡 Tips for ${conditionLabel[condition] || 'Your Health'}`;
+      document.getElementById('conditionTips').innerHTML = tips.map(t => `
+        <div class="tip-item"><span class="tip-icon">${t.icon}</span><span class="tip-text">${t.text}</span></div>`).join('');
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>

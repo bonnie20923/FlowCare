@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delayed Support — FlowCare 🌸</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .comfort-card { background: linear-gradient(135deg, #FDF0F5, #F3E5F5); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; border: 2px solid var(--pink-soft); }
+    .comfort-card h3 { font-size: 18px; font-weight: 700; color: var(--pink-deep); margin-bottom: 8px; }
+    .comfort-card p { font-size: 14px; color: var(--text-mid); line-height: 1.7; }
+    .day-plan-item { display: flex; gap: 16px; padding: 16px; background: var(--pink-pale); border-radius: var(--radius-sm); margin-bottom: 10px; align-items: flex-start; }
+    .day-plan-time { font-size: 12px; font-weight: 800; color: var(--pink-mid); min-width: 70px; padding-top: 2px; }
+    .day-plan-content .day-plan-title { font-size: 14px; font-weight: 700; }
+    .day-plan-content .day-plan-desc { font-size: 12px; color: var(--text-light); margin-top: 4px; line-height: 1.5; }
+    .warning-card { background: #FFF8E1; border: 2px solid #FFB300; border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+    .warning-card h3 { color: #E65100; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .warning-card ul { list-style: none; }
+    .warning-card ul li { font-size: 13px; color: var(--text-mid); padding: 4px 0; display: flex; align-items: center; gap: 8px; }
+    .warning-card ul li::before { content: '⚠️'; }
+    .breath-exercise { background: var(--gradient); color: white; border-radius: var(--radius); padding: 24px; text-align: center; }
+    .breath-circle { width: 100px; height: 100px; border-radius: 50%; border: 4px solid rgba(255,255,255,0.5); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; transition: transform 4s ease-in-out; }
+    .breath-circle.inhale { transform: scale(1.4); }
+    .breath-label { font-size: 16px; font-weight: 700; }
+    .breath-sub { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div id="navbarMount"></div>
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+    <main class="main-content page-enter">
+      <div class="section-header">
+        <div class="section-title">⏰ Delayed Period Support</div>
+        <div class="section-subtitle">You're not alone. Here's everything you need to stay calm and healthy.</div>
+      </div>
+
+      <!-- Comfort message -->
+      <div class="comfort-card">
+        <h3>💕 First — Take a breath. You're going to be okay.</h3>
+        <p>A delayed period can happen for many reasons — stress, changes in weight, travel, hormonal shifts, or underlying conditions like PCOS or thyroid. It does not automatically mean something is wrong. Most delays resolve on their own with proper care, rest, and healthy habits. FlowCare is here with you, day by day.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <!-- Daily Plan -->
+        <div class="card">
+          <div class="card-title">📋 Your Daily Plan for Today</div>
+          <p style="font-size:13px;color:var(--text-light);margin-bottom:16px">Follow this routine each day during your delay to support your body naturally:</p>
+          <div class="day-plan-item">
+            <div class="day-plan-time">🌅 Morning</div>
+            <div class="day-plan-content">
+              <div class="day-plan-title">Warm lemon water + gentle walk</div>
+              <div class="day-plan-desc">Start your day with warm lemon water to stimulate circulation. A 15-20 minute morning walk reduces cortisol — the stress hormone that commonly delays periods.</div>
+            </div>
+          </div>
+          <div class="day-plan-item">
+            <div class="day-plan-time">🍽️ Breakfast</div>
+            <div class="day-plan-content">
+              <div class="day-plan-title">Ragi porridge with jaggery and sesame seeds</div>
+              <div class="day-plan-desc">Ragi and sesame are warming foods in Ayurveda that support uterine health. Jaggery is traditionally believed to help stimulate menstrual flow.</div>
+            </div>
+          </div>
+          <div class="day-plan-item">
+            <div class="day-plan-time">☀️ Midday</div>
+            <div class="day-plan-content">
+              <div class="day-plan-title">Butterfly pose + camel pose yoga (15 mins)</div>
+              <div class="day-plan-desc">These poses stimulate the pelvic region and reproductive organs. Practice gently for 10-15 minutes — no forcing or strain.</div>
+            </div>
+          </div>
+          <div class="day-plan-item">
+            <div class="day-plan-time">🍵 Evening</div>
+            <div class="day-plan-content">
+              <div class="day-plan-title">Ginger-haldi chai (no milk)</div>
+              <div class="day-plan-desc">Ginger has emmenagogue properties — meaning it may help stimulate menstrual flow. Combined with turmeric's anti-inflammatory action, this tea supports cycle regulation.</div>
+            </div>
+          </div>
+          <div class="day-plan-item">
+            <div class="day-plan-time">🌙 Night</div>
+            <div class="day-plan-content">
+              <div class="day-plan-title">Hot water bottle + journaling + early sleep</div>
+              <div class="day-plan-desc">Apply a warm compress to your lower abdomen for 15 minutes. Journal any stress or worries to clear your mind. Sleep by 10pm — poor sleep directly disrupts hormonal balance.</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <!-- Breathing exercise -->
+          <div class="breath-exercise" style="margin-bottom:20px">
+            <div class="card-title" style="color:white;margin-bottom:16px">🌬️ Stress Relief Breathing</div>
+            <div class="breath-circle" id="breathCircle">🌸</div>
+            <div class="breath-label" id="breathLabel">Press Start</div>
+            <div class="breath-sub" id="breathSub">4-4-4 breathing reduces cortisol</div>
+            <button onclick="startBreathing()" id="breathBtn" class="btn" style="margin-top:16px;background:rgba(255,255,255,0.2);color:white;border:2px solid rgba(255,255,255,0.5)">Start Breathing Exercise</button>
+          </div>
+
+          <!-- When to see a doctor -->
+          <div class="warning-card">
+            <h3>⚠️ When to consult a doctor</h3>
+            <ul>
+              <li>Period is delayed by more than 45 days</li>
+              <li>Pregnancy test is positive</li>
+              <li>Severe pain or unusual discharge</li>
+              <li>This is a repeated pattern of delays</li>
+              <li>Significant unexplained weight changes</li>
+              <li>Excessive hair growth or hair loss</li>
+            </ul>
+          </div>
+
+          <!-- Encouragement -->
+          <div class="card">
+            <div class="card-title">💌 A Message From Flora</div>
+            <div id="encouragement" style="font-size:14px;color:var(--text-mid);line-height:1.7;font-style:italic">
+              "Your body is always communicating with you — sometimes a delay is simply its way of saying it needs more rest, less stress, or more nourishment. Trust it. Take care of it. And remember — you are not going through this alone. FlowCare and Flora are with you every single day 💜"
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Foods that help -->
+      <div class="card">
+        <div class="card-title">🍛 Foods That Support Cycle Regulation</div>
+        <div class="grid-3">
+          <div class="meal-card">
+            <span class="meal-emoji">🌿</span>
+            <div class="meal-info">
+              <div class="meal-time">Ginger (Adrak)</div>
+              <div class="meal-name">Add to tea, dal, or sabzi daily</div>
+              <div class="meal-benefit">✨ Traditional emmenagogue — may help stimulate flow</div>
+            </div>
+          </div>
+          <div class="meal-card">
+            <span class="meal-emoji">🟤</span>
+            <div class="meal-info">
+              <div class="meal-time">Jaggery (Gud)</div>
+              <div class="meal-name">Replace sugar with jaggery entirely</div>
+              <div class="meal-benefit">✨ Warming food that supports menstrual health in Ayurveda</div>
+            </div>
+          </div>
+          <div class="meal-card">
+            <span class="meal-emoji">🌻</span>
+            <div class="meal-info">
+              <div class="meal-time">Sesame Seeds (Til)</div>
+              <div class="meal-name">Add to roti, ladoo, or smoothies</div>
+              <div class="meal-benefit">✨ Rich in phytoestrogens that support hormone balance</div>
+            </div>
+          </div>
+          <div class="meal-card">
+            <span class="meal-emoji">🟡</span>
+            <div class="meal-info">
+              <div class="meal-time">Turmeric (Haldi)</div>
+              <div class="meal-name">Haldi doodh every evening</div>
+              <div class="meal-benefit">✨ Anti-inflammatory, traditionally used to regulate cycles</div>
+            </div>
+          </div>
+          <div class="meal-card">
+            <span class="meal-emoji">🌱</span>
+            <div class="meal-info">
+              <div class="meal-time">Fenugreek (Methi)</div>
+              <div class="meal-name">Methi water on empty stomach</div>
+              <div class="meal-benefit">✨ Phytoestrogens that support hormonal balance naturally</div>
+            </div>
+          </div>
+          <div class="meal-card">
+            <span class="meal-emoji">🍌</span>
+            <div class="meal-info">
+              <div class="meal-time">Raw Papaya</div>
+              <div class="meal-name">As a salad or lightly cooked</div>
+              <div class="meal-benefit">✨ Contains papain which may help stimulate uterine contractions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    document.getElementById('navbarMount').innerHTML = buildNavbar('delayed');
+    document.getElementById('sidebarMount').innerHTML = buildSidebar('delayed');
+    document.body.insertAdjacentHTML('beforeend', buildMobileNav('delayed'));
+
+    let breathingInterval = null;
+    let breathPhase = 0;
+    const phases = [
+      { label: 'Breathe In', sub: 'Inhale slowly for 4 counts', duration: 4000, scale: true },
+      { label: 'Hold', sub: 'Hold your breath for 4 counts', duration: 4000, scale: false },
+      { label: 'Breathe Out', sub: 'Exhale slowly for 4 counts', duration: 4000, scale: false },
+      { label: 'Hold', sub: 'Rest for 4 counts', duration: 4000, scale: false }
+    ];
+
+    function startBreathing() {
+      const btn = document.getElementById('breathBtn');
+      if (breathingInterval) {
+        clearInterval(breathingInterval);
+        breathingInterval = null;
+        btn.textContent = 'Start Breathing Exercise';
+        document.getElementById('breathLabel').textContent = 'Press Start';
+        document.getElementById('breathCircle').classList.remove('inhale');
+        return;
+      }
+      btn.textContent = 'Stop';
+      breathPhase = 0;
+      runPhase();
+      breathingInterval = setInterval(runPhase, 4000);
+    }
+
+    function runPhase() {
+      const phase = phases[breathPhase % phases.length];
+      document.getElementById('breathLabel').textContent = phase.label;
+      document.getElementById('breathSub').textContent = phase.sub;
+      document.getElementById('breathCircle').classList.toggle('inhale', phase.scale);
+      breathPhase++;
+    }
+  </script>
+</body>
+</html>

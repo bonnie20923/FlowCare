@@ -1,0 +1,29 @@
+{
+  "name": "flowcare",
+  "version": "1.0.0",
+  "description": "FlowCare - Gamified Period & Wellness Tracker",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "seed": "node database/seed.js"
+  },
+  "keywords": [
+    "health",
+    "women",
+    "period",
+    "wellness"
+  ],
+  "author": "P. Abhinay Srinivas, L. Nithusha, S. Bhavya Sree",
+  "license": "ISC",
+  "dependencies": {
+    "@avaturn/sdk": "^1.1.4",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.7.0",
+    "node-fetch": "^3.3.2"
+  }
+}

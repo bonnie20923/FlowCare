@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — FlowCare 🌸</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .welcome-card { background: var(--gradient); color: white; border-radius: var(--radius); padding: 28px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
+    .welcome-left h2 { font-size: 26px; font-weight: 800; }
+    .welcome-left p { font-size: 14px; opacity: 0.85; margin-top: 6px; }
+    .phase-info-card { border-left: 4px solid var(--pink-mid); }
+    .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .quick-action { background: white; border: 2px solid var(--pink-soft); border-radius: var(--radius); padding: 16px; text-align: center; text-decoration: none; color: var(--text-dark); transition: all 0.2s; }
+    .quick-action:hover { border-color: var(--pink-mid); background: var(--pink-pale); transform: translateY(-2px); }
+    .quick-action-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+    .quick-action-label { font-size: 12px; font-weight: 600; color: var(--text-mid); }
+    .today-plan { }
+    .habit-check { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: var(--pink-pale); border-radius: var(--radius-sm); margin-bottom: 10px; }
+    .habit-check-left { display: flex; align-items: center; gap: 12px; }
+    .habit-check-icon { font-size: 22px; }
+    .habit-check-label { font-size: 14px; font-weight: 600; }
+    .habit-check-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+    .check-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--pink-border); background: white; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .check-btn.done { background: var(--gradient); border-color: transparent; color: white; }
+    .next-period-card { text-align: center; padding: 20px; }
+    .countdown-number { font-size: 56px; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
+    .countdown-label { font-size: 13px; color: var(--text-light); margin-top: 6px; }
+
+    /* Modal styles */
+    .modal { position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); }
+    .modal-content { background: white; border-radius: 20px; width: 92%; max-width: 680px; max-height: 90vh; overflow-y: auto; padding: 0; box-shadow: 0 20px 60px rgba(123,17,85,0.2); animation: zoomIn 0.25s; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1.5px solid var(--pink-soft); position: sticky; top: 0; background: white; z-index: 1; border-radius: 20px 20px 0 0; }
+    .modal-header h3 { font-size: 18px; font-weight: 800; color: var(--pink-deep); }
+    .close-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--pink-pale); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: var(--text-mid); cursor: pointer; transition: all 0.2s; border: none; }
+    .close-btn:hover { background: var(--pink-soft); color: var(--pink-deep); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-mid); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Bitmoji-style tab bar */
+    .customizer-tabs { display: flex; gap: 4px; padding: 12px 24px 0; background: white; border-bottom: 1.5px solid var(--pink-soft); }
+    .customizer-tab { padding: 8px 16px; border-radius: 20px 20px 0 0; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; color: var(--text-mid); border: none; background: transparent; }
+    .customizer-tab.active { background: var(--pink-pale); color: var(--pink-deep); }
+    .customizer-panel { display: none; padding: 20px 24px; }
+    .customizer-panel.active { display: block; }
+
+    /* Swatch selectors */
+    .swatch-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; margin-bottom: 4px; }
+    .swatch { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    .swatch:hover { transform: scale(1.18); }
+    .swatch.active { border-color: var(--pink-deep); transform: scale(1.18); box-shadow: 0 4px 10px rgba(123,17,85,0.35); }
+
+    /* Visual option cards (Bitmoji style) */
+    .option-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
+    .option-card { border: 2.5px solid var(--pink-soft); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.2s; background: white; }
+    .option-card:hover { border-color: var(--pink-mid); background: var(--pink-pale); transform: translateY(-2px); }
+    .option-card.active { border-color: var(--pink-deep); background: var(--pink-pale); box-shadow: 0 4px 12px rgba(233,30,140,0.2); }
+    .option-card-icon { font-size: 28px; display: block; margin-bottom: 5px; }
+    .option-card-label { font-size: 10px; font-weight: 700; color: var(--text-mid); line-height: 1.2; }
+    .option-card.active .option-card-label { color: var(--pink-deep); }
+
+    /* Big preview */
+    .avatar-preview-box { background: linear-gradient(135deg, #FCE4F0, #F3E5F5); border-radius: 20px; padding: 20px; text-align: center; }
+    .avatar-preview-box .floating { width: 120px; height: 120px; margin: 0 auto; }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.93); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes waveAnim {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-25%); }
+      100% { transform: translateX(-50%); }
+    }
+    .speech-bubble-left {
+      position: relative;
+      background: #FFF8FC;
+      border: 2px solid #FDDFF0;
+      border-radius: 20px;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--text-dark);
+      line-height: 1.6;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 15px rgba(181, 23, 78, 0.04);
+    }
+    .speech-bubble-left::after {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 24px;
+      width: 0;
+      height: 0;
+      border: 10px solid transparent;
+      border-right-color: #FFF8FC;
+      border-left: 0;
+      margin-top: -10px;
+    }
+    .speech-bubble-left::before {
+      content: '';
+      position: absolute;
+      left: -13px;
+      top: 24px;
+      width: 0;
+      height: 0;
+      border: 11px solid transparent;
+      border-right-color: #FDDFF0;
+      border-left: 0;
+      margin-top: -11px;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="navbarMount"></div>
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+    <main class="main-content page-enter">
+      <!-- Welcome Banner -->
+      <div class="welcome-card" id="welcomeCard">
+        <div class="welcome-left">
+          <h2 id="welcomeText">Good morning! 🌸</h2>
+          <p id="welcomeSub">Loading your health summary...</p>
+          <button onclick="openCustomizer()" class="btn btn-sm" style="margin-top:12px;background:rgba(255,255,255,0.25);color:white;border:none">🎨 Design Avatar & Profile</button>
+        </div>
+        <div id="avatarMount" class="avatar-container floating"></div>
+      </div>
+
+      <!-- Coach Flora's Guided Daily Briefing (Conversational Guide) -->
+      <div class="card flora-coach-card" style="margin-bottom:24px; position:relative; background:white; border:2px solid var(--pink-soft); border-radius: var(--radius); padding:24px;">
+        <div style="display:flex; gap:20px; align-items:flex-start;">
+          <div id="coachAvatarMount" style="width:80px; height:80px; flex-shrink:0; border-radius:50%; overflow:hidden;"></div>
+          <div style="flex:1;">
+            <div style="font-size:11px; font-weight:800; color:var(--pink-deep); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
+              <span>🌸</span> Coach Flora's Guided Daily Companion
+            </div>
+            <div id="coachSpeechBubble" class="speech-bubble-left">
+              Hello! Today is cycle day ...
+            </div>
+            <div id="coachActionButtons" style="display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:1;">
+              <!-- Action buttons will be rendered dynamically here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delayed Period Alert -->
+      <div id="delayedAlert" style="display:none" class="delayed-banner">
+        <div class="delayed-banner-icon">⏰</div>
+        <div class="delayed-banner-text">
+          <h3>Your period seems delayed</h3>
+          <p>Don't worry — we have daily guidance ready for you. <a href="/delayed" style="color:white;font-weight:700">View delayed support →</a></p>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="card stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-info">
+            <div class="stat-value" id="streakVal">0</div>
+            <div class="stat-label">Day Streak</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="cycleDay">—</div>
+            <div class="stat-label">Cycle Day</div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px">
+          <div class="score-ring-container">
+            <div class="score-ring">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#FCE4F0" stroke-width="10"/>
+                <circle cx="60" cy="60" r="50" fill="none" stroke="url(#scoreGrad)" stroke-width="10" stroke-dasharray="314" id="scoreCircle" stroke-dashoffset="157" stroke-linecap="round"/>
+                <defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#7B1155"/><stop offset="100%" stop-color="#E91E8C"/></linearGradient></defs>
+              </svg>
+              <div class="score-ring-text">
+                <div class="score-ring-number" id="healthScore">50</div>
+                <div class="score-ring-label">Health Score</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card next-period-card">
+          <div class="countdown-number" id="daysCount">—</div>
+          <div class="countdown-label" id="daysLabel">days until next period</div>
+        </div>
+      </div>
+
+      <!-- Phase + Quick Actions -->
+      <div class="grid-2" style="margin-bottom:24px">
+        <div class="card phase-info-card">
+          <div class="card-title">🌙 Current Phase</div>
+          <div id="phaseDisplay">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <span id="phaseEmoji" style="font-size:36px">🌸</span>
+              <div>
+                <div id="phaseName" style="font-size:18px;font-weight:700;color:var(--pink-deep)">Log your period</div>
+                <div id="phaseDays" style="font-size:12px;color:var(--text-light);margin-top:2px"></div>
+              </div>
+            </div>
+            <p id="phaseDesc" style="font-size:13px;color:var(--text-mid);line-height:1.6"></p>
+            <div style="margin-top:16px">
+              <a href="/tracker" class="btn btn-primary btn-sm">📅 Go to Tracker</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚡ Quick Actions</div>
+          <div class="quick-actions" style="grid-template-columns:repeat(2,1fr)">
+            <a href="/tracker" class="quick-action"><span class="quick-action-icon">📅</span><span class="quick-action-label">Log Period</span></a>
+            <a href="/mood" class="quick-action"><span class="quick-action-icon">😊</span><span class="quick-action-label">Log Mood</span></a>
+            <a href="/chatbot" class="quick-action"><span class="quick-action-icon">🤖</span><span class="quick-action-label">Talk to Flora</span></a>
+            <a href="/diet" class="quick-action"><span class="quick-action-icon">🍛</span><span class="quick-action-label">Today's Meals</span></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Habits + Water Tracker + Diet Preview -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 24px;">
+        <!-- Habits Checklist -->
+        <div class="card">
+          <div class="card-title">✅ Today's Health Habits</div>
+          <p style="font-size:12px;color:var(--text-light);margin-bottom:16px">Complete all 3 to keep your streak going! 🔥</p>
+          <div class="habit-check" id="habitNutrition">
+            <div class="habit-check-left">
+              <span class="habit-check-icon">🥗</span>
+              <div>
+                <div class="habit-check-label">Healthy Nutrition</div>
+                <div class="habit-check-sub">Followed today's diet plan</div>
+              </div>
+            </div>
+            <button class="check-btn" id="checkNutrition" onclick="completeHabit('nutrition', this)">✓</button>
+          </div>
+          <div class="habit-check">
+            <div class="habit-check-left">
+              <span class="habit-check-icon">💧</span>
+              <div>
+                <div class="habit-check-label">Hydration Target</div>
+                <div class="habit-check-sub" id="hydrationSubText">Drink water today</div>
+              </div>
+            </div>
+            <button class="check-btn" id="checkHydration" onclick="completeHabit('hydration', this)">✓</button>
+          </div>
+          <div class="habit-check">
+            <div class="habit-check-left">
+              <span class="habit-check-icon">🧘</span>
+              <div>
+                <div class="habit-check-label">Exercise / Yoga</div>
+                <div class="habit-check-sub">Completed today's routine</div>
+              </div>
+            </div>
+            <button class="check-btn" id="checkExercise" onclick="completeHabit('exercise', this)">✓</button>
+          </div>
+        </div>
+
+        <!-- Visual Water Tracker Card -->
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="card-title">💧 Cute Glass Water Tracker</div>
+            <p style="font-size:12px;color:var(--text-light);margin-bottom:16px">Track water and keep your cute glass happy! 🥤</p>
+            <div class="water-widget-content" style="display:flex; align-items:center; gap:20px; padding: 10px 0;">
+              <!-- Cute Glass -->
+              <div class="glass-container" style="position:relative; width:80px; height:120px; border:4px solid var(--text-dark); border-radius:12px 12px 24px 24px; overflow:hidden; background:white; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                <div id="waterFill" style="position:absolute; bottom:0; left:0; width:100%; height:0%; background:linear-gradient(to top, #2196F3, #64B5F6); transition:height 0.4s ease;">
+                  <div style="position:absolute; top:-6px; left:0; width:200%; height:12px; background:rgba(255,255,255,0.4); border-radius:40%; animation: waveAnim 3s linear infinite;"></div>
+                </div>
+                <div id="glassFace" style="position:absolute; top:40%; left:0; width:100%; text-align:center; font-size:24px; user-select:none; z-index:2;">🥺</div>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:18px; font-weight:800; color:var(--pink-deep);" id="waterStats">0 / 8 Glasses</div>
+                <div id="waterStatusGuide" style="font-size:12px; color:var(--text-mid); margin: 6px 0 12px; line-height:1.4; font-style:italic;">
+                  "I am dehydrated... drink bit water! 🥺"
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-primary btn-sm" style="padding:6px 12px;" onclick="addWaterGlass()">＋ Glass</button>
+                  <button class="btn btn-outline btn-sm" style="padding:6px 10px;" onclick="removeWaterGlass()">－</button>
+                  <button class="btn btn-ghost btn-sm" style="padding:6px 10px; font-size:11px;" onclick="setCustomWaterGoal()" title="Set Goal">⚙️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Top Meal -->
+        <div class="card">
+          <div class="card-title">🍛 Today's Top Meal</div>
+          <div id="todayMeal"><div class="loading"><div class="spinner"></div></div></div>
+          <div style="margin-top:16px">
+            <a href="/diet" class="btn btn-outline btn-full btn-sm">View Full Diet Plan →</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Avatar & Profile Customizer Modal -->
+  <div id="customizerModal" class="modal" style="display:none">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3>🎨 Design Your Avatar</h3>
+          <div style="font-size:11px;color:var(--text-light);margin-top:2px;">Customise your look & profile below</div>
+        </div>
+        <button class="close-btn" onclick="closeCustomizer()">&times;</button>
+      </div>
+
+      <!-- Tab navigation -->
+      <div class="customizer-tabs">
+        <button class="customizer-tab active" onclick="switchTab('appearance')" id="tab-appearance">👤 Appearance</button>
+        <button class="customizer-tab" onclick="switchTab('outfit')" id="tab-outfit">👗 Outfit</button>
+        <button class="customizer-tab" onclick="switchTab('profile')" id="tab-profile">📏 My Profile</button>
+      </div>
+
+      <form id="profileForm" onsubmit="saveProfile(event)">
+
+        <!-- TAB 1: Appearance -->
+        <div class="customizer-panel active" id="panel-appearance">
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:20px;align-items:start;">
+            <div>
+              <div class="form-group">
+                <label>Skin Tone</label>
+                <div class="swatch-group" id="skinSwatches">
+                  <div class="swatch" style="background:#FFE0EA" data-val="#FFE0EA" onclick="selectSwatch('skinSwatches','#FFE0EA')" title="Fair Peach"></div>
+                  <div class="swatch" style="background:#F5CADC" data-val="#F5CADC" onclick="selectSwatch('skinSwatches','#F5CADC')" title="Rose Beige"></div>
+                  <div class="swatch" style="background:#E5A9A0" data-val="#E5A9A0" onclick="selectSwatch('skinSwatches','#E5A9A0')" title="Warm Olive"></div>
+                  <div class="swatch" style="background:#C6868B" data-val="#C6868B" onclick="selectSwatch('skinSwatches','#C6868B')" title="Golden Brown"></div>
+                  <div class="swatch" style="background:#8D555A" data-val="#8D555A" onclick="selectSwatch('skinSwatches','#8D555A')" title="Deep Bronze"></div>
+                </div>
+                <input type="hidden" id="skinColor" value="#FFE0EA"/>
+              </div>
+
+              <div class="form-group">
+                <label>Hair Style</label>
+                <div class="option-cards" id="hairStyleCards">
+                  <div class="option-card active" data-val="bun" onclick="selectCard('hairStyleCards','bun')">
+                    <span class="option-card-icon">🎀</span>
+                    <div class="option-card-label">Top<br>Bun</div>
+                  </div>
+                  <div class="option-card" data-val="shortRound" onclick="selectCard('hairStyleCards','shortRound')">
+                    <span class="option-card-icon">💇</span>
+                    <div class="option-card-label">Short<br>Crop</div>
+                  </div>
+                  <div class="option-card" data-val="longButNotTooLong" onclick="selectCard('hairStyleCards','longButNotTooLong')">
+                    <span class="option-card-icon">💆</span>
+                    <div class="option-card-label">Long<br>Hair</div>
+                  </div>
+                  <div class="option-card" data-val="curly" onclick="selectCard('hairStyleCards','curly')">
+                    <span class="option-card-icon">🌀</span>
+                    <div class="option-card-label">Curly<br>Puff</div>
+                  </div>
+                </div>
+                <input type="hidden" id="hairStyle" value="bun"/>
+              </div>
+
+              <div class="form-group">
+                <label>Hair Color</label>
+                <div class="swatch-group" id="hairSwatches">
+                  <div class="swatch" style="background:#1A1A1A" data-val="#1A1A1A" onclick="selectSwatch('hairSwatches','#1A1A1A')" title="Jet Black"></div>
+                  <div class="swatch" style="background:#3E2723" data-val="#3E2723" onclick="selectSwatch('hairSwatches','#3E2723')" title="Dark Brown"></div>
+                  <div class="swatch" style="background:#7B241C" data-val="#7B241C" onclick="selectSwatch('hairSwatches','#7B241C')" title="Chestnut Red"></div>
+                  <div class="swatch" style="background:#D4AC0D" data-val="#D4AC0D" onclick="selectSwatch('hairSwatches','#D4AC0D')" title="Golden Blonde"></div>
+                  <div class="swatch" style="background:#BDC3C7" data-val="#BDC3C7" onclick="selectSwatch('hairSwatches','#BDC3C7')" title="Silver Grey"></div>
+                </div>
+                <input type="hidden" id="hairColor" value="#3E2723"/>
+              </div>
+            </div>
+            <!-- Live Preview -->
+            <div>
+              <div class="avatar-preview-box">
+                <div style="font-size:10px;font-weight:700;color:var(--pink-deep);margin-bottom:10px;letter-spacing:0.5px;text-transform:uppercase;">Preview</div>
+                <div id="previewAvatarMount" class="floating" style="width:120px;height:120px;margin:0 auto;"></div>
+                <div id="previewMoodTag" style="margin-top:10px;font-size:11px;font-weight:600;color:var(--pink-deep);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Outfit -->
+        <div class="customizer-panel" id="panel-outfit">
+          <div style="display:grid;grid-template-columns:1fr 140px;gap:20px;align-items:start;">
+            <div>
+              <div class="form-group">
+                <label>Outfit Style</label>
+                <div class="option-cards" id="outfitStyleCards">
+                  <div class="option-card active" data-val="graphicShirt" onclick="selectCard('outfitStyleCards','graphicShirt')">
+                    <span class="option-card-icon">👚</span>
+                    <div class="option-card-label">Casual<br>Western</div>
+                  </div>
+                  <div class="option-card" data-val="hoodie" onclick="selectCard('outfitStyleCards','hoodie')">
+                    <span class="option-card-icon">🏃‍♀️</span>
+                    <div class="option-card-label">Sporty<br>Gym Wear</div>
+                  </div>
+                  <div class="option-card" data-val="shirtCrewNeck" onclick="selectCard('outfitStyleCards','shirtCrewNeck')">
+                    <span class="option-card-icon">🥻</span>
+                    <div class="option-card-label">Indian<br>Traditional</div>
+                  </div>
+                  <div class="option-card" data-val="collarAndSweater" onclick="selectCard('outfitStyleCards','collarAndSweater')">
+                    <span class="option-card-icon">🛋️</span>
+                    <div class="option-card-label">Cozy<br>Loungewear</div>
+                  </div>
+                </div>
+                <input type="hidden" id="outfitStyle" value="graphicShirt"/>
+              </div>
+
+              <div class="form-group">
+                <label>Outfit Color</label>
+                <div class="swatch-group" id="outfitSwatches">
+                  <div class="swatch" style="background:#E91E8C" data-val="#E91E8C" onclick="selectSwatch('outfitSwatches','#E91E8C')" title="Blossom Pink"></div>
+                  <div class="swatch" style="background:#3949AB" data-val="#3949AB" onclick="selectSwatch('outfitSwatches','#3949AB')" title="Indigo Blue"></div>
+                  <div class="swatch" style="background:#2E7D32" data-val="#2E7D32" onclick="selectSwatch('outfitSwatches','#2E7D32')" title="Emerald Green"></div>
+                  <div class="swatch" style="background:#F9A825" data-val="#F9A825" onclick="selectSwatch('outfitSwatches','#F9A825')" title="Marigold Orange"></div>
+                  <div class="swatch" style="background:#8E24AA" data-val="#8E24AA" onclick="selectSwatch('outfitSwatches','#8E24AA')" title="Orchid Purple"></div>
+                  <div class="swatch" style="background:#D32F2F" data-val="#D32F2F" onclick="selectSwatch('outfitSwatches','#D32F2F')" title="Deep Red"></div>
+                </div>
+                <input type="hidden" id="outfitColor" value="#E91E8C"/>
+              </div>
+            </div>
+            <!-- Live Preview -->
+            <div>
+              <div class="avatar-preview-box">
+                <div style="font-size:10px;font-weight:700;color:var(--pink-deep);margin-bottom:10px;letter-spacing:0.5px;text-transform:uppercase;">Preview</div>
+                <div id="previewAvatarMount2" class="floating" style="width:120px;height:120px;margin:0 auto;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: My Profile -->
+        <div class="customizer-panel" id="panel-profile">
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label for="profileAge">Age (Years)</label>
+                <input type="number" id="profileAge" class="form-input" min="10" max="100" required value="22" placeholder="e.g. 22"/>
+              </div>
+              <div class="form-group">
+                <label for="profileWeight">Weight (kg)</label>
+                <input type="number" id="profileWeight" class="form-input" min="20" max="250" required value="60" placeholder="e.g. 60" oninput="previewAvatar()"/>
+              </div>
+              <div class="form-group">
+                <label for="profileHeight">Height (cm)</label>
+                <input type="number" id="profileHeight" class="form-input" min="80" max="250" required value="160" placeholder="e.g. 162"/>
+              </div>
+              <div class="form-group">
+                <label for="profileActivity">Activity Level</label>
+                <select id="profileActivity" class="form-input">
+                  <option value="sedentary">Sedentary — No regular exercise</option>
+                  <option value="moderate">Moderate — Walk daily</option>
+                  <option value="active">Active — Sports / Heavy workout</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <div style="background: var(--pink-pale); border-radius: 14px; padding: 18px; border: 1.5px dashed var(--pink-border);">
+                <div style="font-size:12px;font-weight:700;color:var(--pink-deep);margin-bottom:14px;">💡 Why We Ask</div>
+                <div style="font-size:12px;color:var(--text-mid);line-height:1.7;">
+                  <p style="margin-bottom:8px;">🥤 <b>Weight</b> helps calculate your personalised daily water target (instead of a generic 8 glasses).</p>
+                  <p style="margin-bottom:8px;">🍛 <b>Height & Activity</b> helps Flora calculate your calorie needs for diet plans.</p>
+                  <p>🤖 <b>Age</b> helps Flora give age-appropriate health guidance in chat.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align:right; padding: 14px 24px 20px; border-top: 1px solid var(--pink-soft); display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:12px;color:var(--text-light);">Changes are saved to your profile 💾</div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeCustomizer()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">💾 Save Avatar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- First-Time Cycle Log Modal (Pops out after account creation) -->
+  <div id="firstCycleModal" class="modal" style="display:none">
+    <div class="modal-content" style="max-width:480px;">
+      <div class="modal-header">
+        <div>
+          <h3>🌸 Welcome to FlowCare!</h3>
+          <div style="font-size:11px;color:var(--text-light);margin-top:2px;">Let's customize your cycle tracker to guide you daily</div>
+        </div>
+      </div>
+      <form id="firstCycleForm" onsubmit="saveFirstCycle(event)" style="padding:20px 24px;">
+        <div class="form-group">
+          <label class="form-label" for="firstPeriodStart">When did your last period start? 📅</label>
+          <input type="date" id="firstPeriodStart" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="firstPeriodLength">How many days does your flow last? (Typical: 3-7 days)</label>
+          <input type="number" id="firstPeriodLength" class="form-input" min="2" max="15" value="5" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="firstCycleLength">Average length of your cycle? (Typical: 21-35 days)</label>
+          <input type="number" id="firstCycleLength" class="form-input" min="15" max="50" value="28" required />
+        </div>
+        <div style="background:var(--pink-pale); border-radius:12px; padding:14px; margin-bottom:20px; border:1px dashed var(--pink-border); font-size:12px; color:var(--text-mid); line-height:1.6;">
+          ✨ Flora will use this to calculate your cycle phases and provide personalized Indian diets, custom yoga, and daily hydration reminders!
+        </div>
+        <button type="submit" id="firstCycleSaveBtn" class="btn btn-primary btn-full" style="padding:14px; border-radius:14px; font-size:15px;">
+          🌸 Save Cycle & Start Guidance
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error('Not authenticated');
+    const user = API.getUser();
+
+    // Build layout
+    document.getElementById('navbarMount').innerHTML = buildNavbar('dashboard');
+    document.getElementById('sidebarMount').innerHTML = buildSidebar('dashboard');
+    document.body.insertAdjacentHTML('beforeend', buildMobileNav('dashboard'));
+
+    // Welcome text
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('welcomeText').textContent = `${greeting}, ${user.name}! 🌸`;
+
+    // Render avatar — uses RPM 3D image if available, SVG fallback otherwise
+    function updateAvatarDisplay() {
+      const u = API.getUser();
+      document.getElementById('avatarMount').innerHTML = `
+        <div onclick="window.location='/gamification'" title="Click to see your rewards!">
+          ${renderUserAvatar(u, 100)}
+          <div class="avatar-name">${u.avatarCustomization?.name || u.avatar?.name || 'Flora'}</div>
+          <div class="avatar-level-badge">Level ${u.avatar?.level || 1}</div>
+        </div>`;
+    }
+    updateAvatarDisplay();
+
+    // First cycle modal handlers
+    function openFirstCycleModal() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('firstPeriodStart').value = todayStr;
+      document.getElementById('firstCycleModal').style.display = 'flex';
+    }
+
+    async function saveFirstCycle(event) {
+      event.preventDefault();
+      const btn = document.getElementById('firstCycleSaveBtn');
+      btn.textContent = '🌸 Initializing...';
+      btn.disabled = true;
+
+      const startDate = document.getElementById('firstPeriodStart').value;
+      const periodLength = parseInt(document.getElementById('firstPeriodLength').value);
+      const cycleLength = parseInt(document.getElementById('firstCycleLength').value);
+
+      const endDate = new Date(startDate);
+      endDate.setDate(endDate.getDate() + periodLength - 1);
+      const endDateStr = endDate.toISOString().split('T')[0];
+
+      try {
+        const data = await API.post('/cycle/log', {
+          startDate,
+          endDate: endDateStr,
+          averageCycleLength: cycleLength,
+          averagePeriodLength: periodLength,
+          notes: 'Cycle initialized on first login! 🌸'
+        });
+
+        API.setAuth(API.getToken(), data.user);
+        document.getElementById('firstCycleModal').style.display = 'none';
+        showToast('Cycle setup complete! 🌸', 'success');
+        
+        setTimeout(() => window.location.reload(), 800);
+      } catch (err) {
+        showToast(err.message || 'Failed to initialize cycle settings', 'error');
+        btn.textContent = '🌸 Save Cycle & Start Guidance';
+        btn.disabled = false;
+      }
+    }
+
+    // Water tracker state and logic
+    let waterGoal = 8;
+    let waterLoggedToday = 0;
+
+    function getUserId() {
+      const u = API.getUser();
+      return u ? (u._id || u.email || 'guest') : 'guest';
+    }
+
+    function getWaterLoggedKey() {
+      return `fc_${getUserId()}_water_logged_${new Date().toDateString()}`;
+    }
+
+    function getWaterGoalKey() {
+      return `fc_${getUserId()}_water_goal`;
+    }
+
+    function initWaterTracker() {
+      const u = API.getUser();
+      const weight = u.physicalProfile?.weight || 60;
+      const calculatedGoal = Math.round(weight * 0.035 / 0.25);
+      
+      const storedGoal = localStorage.getItem(getWaterGoalKey());
+      waterGoal = storedGoal ? parseInt(storedGoal) : calculatedGoal;
+
+      const storedLogged = localStorage.getItem(getWaterLoggedKey());
+      waterLoggedToday = storedLogged ? parseInt(storedLogged) : 0;
+
+      updateWaterUI();
+    }
+
+    function updateWaterUI() {
+      const statsText = `${waterLoggedToday} / ${waterGoal} Glasses`;
+      document.getElementById('waterStats').textContent = statsText;
+
+      const pct = Math.min(100, Math.round((waterLoggedToday / waterGoal) * 100));
+      document.getElementById('waterFill').style.height = pct + '%';
+
+      let face = '🥺';
+      let guideText = '"I am dehydrated... drink bit water! 🥺"';
+
+      if (pct < 35) {
+        face = '🥺';
+        guideText = '"I am dehydrated... drink bit water! 🥺"';
+      } else if (pct < 70) {
+        face = '😊';
+        guideText = '"Getting there! Flora says keep drinking! 🌸"';
+      } else if (pct < 100) {
+        face = '🥰';
+        guideText = '"Almost hydrated! Just a couple more glasses to go! 💕"';
+      } else {
+        face = '🥳';
+        guideText = '"Target achieved! Super hydrated and happy! 💖"';
+      }
+
+      document.getElementById('glassFace').textContent = face;
+      document.getElementById('waterStatusGuide').textContent = guideText;
+    }
+
+    async function addWaterGlass() {
+      waterLoggedToday += 1;
+      localStorage.setItem(getWaterLoggedKey(), waterLoggedToday);
+      updateWaterUI();
+      showToast('Hydrated! +1 glass logged 🥤', 'success');
+
+      if (waterLoggedToday >= waterGoal) {
+        const btn = document.getElementById('checkHydration');
+        if (btn && !btn.classList.contains('done')) {
+          await completeHabit('hydration', btn);
+        }
+      }
+    }
+
+    function removeWaterGlass() {
+      if (waterLoggedToday > 0) {
+        waterLoggedToday -= 1;
+        localStorage.setItem(getWaterLoggedKey(), waterLoggedToday);
+        updateWaterUI();
+      }
+    }
+
+    function setCustomWaterGoal() {
+      const newGoal = prompt('Enter your daily water goal (number of glasses, e.g. 8):', waterGoal);
+      if (newGoal) {
+        const parsed = parseInt(newGoal);
+        if (parsed > 0 && parsed < 40) {
+          waterGoal = parsed;
+          localStorage.setItem(getWaterGoalKey(), waterGoal);
+          updateWaterUI();
+          showToast(`Goal updated to ${waterGoal} glasses! 💧`, 'success');
+        }
+      }
+    }
+
+    function updateHydrationTargetText() {
+      const u = API.getUser();
+      const weight = u.physicalProfile?.weight || 60;
+      const waterGlasses = Math.round(weight * 0.035 / 0.25);
+      const storedGoal = localStorage.getItem(getWaterGoalKey());
+      const currentGoal = storedGoal ? parseInt(storedGoal) : (waterGoal || waterGlasses);
+      document.getElementById('hydrationSubText').textContent = `Goal: ${currentGoal} glasses of water`;
+    }
+
+    // Health score
+    const score = user.gamification?.healthScore || 50;
+    document.getElementById('healthScore').textContent = score;
+    document.getElementById('scoreCircle').style.strokeDashoffset = 314 - (314 * score / 100);
+    document.getElementById('streakVal').textContent = user.gamification?.streaks?.overall || 0;
+
+    // Load phase data
+    async function loadPhase() {
+      try {
+        const data = await API.get('/cycle/phase');
+        document.getElementById('cycleDay').textContent = data.day || '—';
+        const info = PHASE_INFO[data.phase] || PHASE_INFO.unknown;
+        document.getElementById('phaseEmoji').textContent = info.emoji;
+        document.getElementById('phaseName').textContent = info.label;
+        document.getElementById('phaseDays').textContent = info.days;
+        document.getElementById('phaseDesc').textContent = info.desc;
+        if (data.daysUntilNext !== undefined) {
+          if (data.isDelayed) {
+            document.getElementById('delayedAlert').style.display = 'flex';
+            document.getElementById('daysCount').textContent = Math.abs(data.daysUntilNext);
+            document.getElementById('daysLabel').textContent = 'days delayed';
+          } else {
+            document.getElementById('daysCount').textContent = Math.max(0, data.daysUntilNext);
+          }
+        }
+        
+        // Show context/stages on avatar welcome card subtext
+        let mood = user.avatar?.mood || 'happy';
+        let subText = `${info.label} • Day ${data.day || 1} of cycle`;
+        if (data.phase === 'menstrual') {
+          subText = `🌸 Flora is keeping warm with a heat pad to ease your cramps. Healing in progress...`;
+        } else {
+          const key = `fc_${getUserId()}_habits_${new Date().toDateString()}`;
+          const done = JSON.parse(localStorage.getItem(key) || '{}');
+          const doneCount = Object.keys(done).filter(k => done[k] === true).length;
+          if (doneCount > 0) {
+            subText = `✨ Flora is sipping warm tea as you complete health goals! Stage: ${doneCount}/3 completed.`;
+          }
+        }
+        document.getElementById('welcomeSub').textContent = subText;
+
+        // Update Coach Flora Guided Briefing Card
+        const u = API.getUser();
+        document.getElementById('coachAvatarMount').innerHTML = generateAvatar(u, 80);
+        
+        let coachSpeech = '';
+        let coachButtonsHTML = '';
+        
+        const loggedMood = u.avatar?.mood || 'happy';
+        const isSad = loggedMood === 'sad' || loggedMood === 'anxious' || loggedMood === 'irritable' || loggedMood === 'tired';
+        const friendlyMoodComment = isSad 
+          ? ` I notice you logged feeling a bit <b>${loggedMood}</b> today. 🥺 Please remember you're not alone, and I'm right here with you.` 
+          : ` I'm so glad you logged feeling <b>${loggedMood}</b>! Let's keep this positive momentum going. 🌟`;
+        
+        if (data.phase === 'unknown' || !u.cycle?.lastPeriodStart) {
+          coachSpeech = `Welcome to FlowCare, <b>${u.name}</b>! 🌸 I'm Flora, your personal health companion. To help me guide you daily with the right diet, custom yoga exercises, and wellness tips, please take a moment to log when your last period started!`;
+          coachButtonsHTML = `<button onclick="openFirstCycleModal()" class="btn btn-primary btn-sm">📅 Set Up My Cycle</button>`;
+          
+          // Auto pop-out cycle log modal on first login
+          setTimeout(() => {
+            openFirstCycleModal();
+          }, 800);
+        } else {
+          if (data.phase === 'menstrual') {
+            coachSpeech = `Hey ${u.name}! Today is <b>Day ${data.day || 1}</b> (Menstrual phase). Your period is here today, so let's focus on soothing your body.${friendlyMoodComment} I suggest drinking warm water (let's hit your goal of ${waterGoal} glasses!) and trying a gentle <b>Child's Pose</b> or warm chamomile tea to ease the cramps. How does your stomach feel?`;
+            coachButtonsHTML = `
+              <button onclick="addWaterGlass()" class="btn btn-outline btn-sm">🥤 Drink 1 Glass</button>
+              <button onclick="window.location='/diet?tab=exercise'" class="btn btn-primary btn-sm">🧘 Start Cramp Yoga</button>
+              <button onclick="window.location='/chatbot?mode=vent'" class="btn btn-ghost btn-sm">💬 Vent to Flora AI</button>
+            `;
+          } else if (data.phase === 'follicular') {
+            coachSpeech = `Welcome to your follicular phase! 🌱 Today is cycle <b>Day ${data.day || 6}</b>.${friendlyMoodComment} Your energy levels are climbing back up! This is a fantastic day to get moving with a brisk walk, jog, or light strength training. Remember to stay hydrated!`;
+            coachButtonsHTML = `
+              <button onclick="addWaterGlass()" class="btn btn-outline btn-sm">🥤 Drink 1 Glass</button>
+              <button onclick="window.location='/diet?tab=exercise'" class="btn btn-primary btn-sm">🏋️ Start Active Workout</button>
+              <button onclick="window.location='/diet'" class="btn btn-ghost btn-sm">🍛 Today's Meal Plan</button>
+            `;
+          } else if (data.phase === 'ovulation') {
+            coachSpeech = `You are at your absolute peak! ⚡ Today is cycle <b>Day ${data.day || 14}</b> (Ovulation phase).${friendlyMoodComment} Your confidence, mood, and strength are at their highest. This is the prime time for active exercises. Fuel your system with healthy protein-rich Indian meals!`;
+            coachButtonsHTML = `
+              <button onclick="addWaterGlass()" class="btn btn-outline btn-sm">🥤 Drink 1 Glass</button>
+              <button onclick="window.location='/diet?tab=exercise'" class="btn btn-primary btn-sm">🔥 Start HIIT Workout</button>
+              <button onclick="window.location='/diet'" class="btn btn-ghost btn-sm">🍛 View High-Protein Plan</button>
+            `;
+          } else {
+            coachSpeech = `Time to slow down and practice self-care, ${u.name}. 🌙 Today is cycle <b>Day ${data.day || 18}</b> (Luteal phase).${friendlyMoodComment} As your body prepares for the next period, you might feel bloated or irritable. Try a quiet walk or calming yoga, and cut down on salty snacks to avoid bloating.`;
+            coachButtonsHTML = `
+              <button onclick="addWaterGlass()" class="btn btn-outline btn-sm">🥤 Drink 1 Glass</button>
+              <button onclick="window.location='/diet?tab=exercise'" class="btn btn-primary btn-sm">🧘 Calming Yoga Flow</button>
+              <button onclick="window.location='/chatbot'" class="btn btn-ghost btn-sm">💬 Chat with Flora AI</button>
+            `;
+          }
+        }
+        document.getElementById('coachSpeechBubble').innerHTML = coachSpeech;
+        document.getElementById('coachActionButtons').innerHTML = coachButtonsHTML;
+
+        // Load diet for current phase
+        const u2 = API.getUser();
+        loadTodayMeal(data.phase, u2.condition || 'general');
+      } catch(e) {
+        document.getElementById('welcomeSub').textContent = 'Log your period to get personalised guidance 🌸';
+        const u2 = API.getUser();
+        loadTodayMeal('follicular', u2.condition || 'general');
+      }
+    }
+
+    async function loadTodayMeal(phase, condition) {
+      try {
+        const data = await API.get(`/diet/plan?phase=${phase}&condition=${condition}`);
+        const meals = data.diet?.meals || [];
+        const topMeal = meals[0];
+        if (topMeal) {
+          document.getElementById('todayMeal').innerHTML = `
+            <div class="meal-card">
+              <span class="meal-emoji">${topMeal.emoji}</span>
+              <div class="meal-info">
+                <div class="meal-time">${topMeal.time}</div>
+                <div class="meal-name">${topMeal.meal}</div>
+                <div class="meal-benefit">✨ ${topMeal.benefit}</div>
+              </div>
+            </div>
+            <p style="font-size:12px;color:var(--text-light);margin-top:8px">+ ${meals.length - 1} more meals planned for today</p>`;
+        }
+      } catch(e) { document.getElementById('todayMeal').textContent = 'Load a meal plan'; }
+    }
+
+    // Habit completion
+    const doneToday = JSON.parse(localStorage.getItem(`fc_${getUserId()}_habits_${new Date().toDateString()}`) || '{}');
+    Object.keys(doneToday).forEach(h => {
+      const btn = document.getElementById('check' + h.charAt(0).toUpperCase() + h.slice(1));
+      if (btn) btn.classList.add('done');
+    });
+
+    async function completeHabit(habit, btn) {
+      if (btn.classList.contains('done')) return;
+      btn.classList.add('done');
+      const key = `fc_${getUserId()}_habits_${new Date().toDateString()}`;
+      const done = JSON.parse(localStorage.getItem(key) || '{}');
+      done[habit] = true;
+      localStorage.setItem(key, JSON.stringify(done));
+      try {
+        const data = await API.post('/gamification/complete', { habit });
+        // Update stored user
+        const u = API.getUser();
+        u.gamification = data.gamification;
+        u.avatar = data.avatar;
+        API.setAuth(API.getToken(), u);
+        showToast(`${habit.charAt(0).toUpperCase() + habit.slice(1)} logged! +10 XP 🔥`, 'success');
+        document.getElementById('streakVal').textContent = data.gamification.streaks.overall;
+        document.getElementById('healthScore').textContent = data.gamification.healthScore;
+        document.getElementById('scoreCircle').style.strokeDashoffset = 314 - (314 * data.gamification.healthScore / 100);
+        
+        // Dynamic re-render to display the warm tea cup
+        updateAvatarDisplay();
+        loadPhase(); // triggers subtext updates
+
+        if (data.newBadges?.length > 0) {
+          data.newBadges.forEach(b => setTimeout(() => showToast(`Badge Earned: ${b.name}! 🏆`, 'badge'), 1000));
+        }
+      } catch(e) { showToast('Habit logged!', 'success'); }
+    }
+
+    // --- TAB SWITCHER ---
+    function switchTab(name) {
+      ['appearance', 'outfit', 'profile'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('active', t === name);
+        document.getElementById('tab-' + t).classList.toggle('active', t === name);
+      });
+    }
+
+    // --- CARD SELECTOR (Bitmoji-style visual cards) ---
+    function selectCard(groupId, val) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.querySelectorAll('.option-card').forEach(card => {
+        card.classList.toggle('active', card.getAttribute('data-val') === val);
+      });
+      // Map group → hidden input id
+      const inputMap = { hairStyleCards: 'hairStyle', outfitStyleCards: 'outfitStyle' };
+      const inputId = inputMap[groupId];
+      if (inputId) document.getElementById(inputId).value = val;
+      previewAvatar();
+    }
+
+    // Select Swatch Helper
+    function selectSwatch(groupId, val) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.querySelectorAll('.swatch').forEach(s => {
+        s.classList.toggle('active', s.getAttribute('data-val').toLowerCase() === val.toLowerCase());
+      });
+      const inputId = groupId.replace('Swatches', 'Color');
+      const input = document.getElementById(inputId);
+      if (input) input.value = val;
+      previewAvatar();
+    }
+
+    // Modal Customization Control
+    function openCustomizer() {
+      const u = API.getUser();
+
+      // Populate profile fields
+      document.getElementById('profileAge').value = u.age || 22;
+      document.getElementById('profileWeight').value = u.physicalProfile?.weight || 60;
+      document.getElementById('profileHeight').value = u.physicalProfile?.height || 160;
+      document.getElementById('profileActivity').value = u.physicalProfile?.activityLevel || 'moderate';
+
+      // Restore saved values into hidden inputs
+      const skinColor   = u.avatarCustomization?.skinColor   || '#FFE0EA';
+      const hairColor   = u.avatarCustomization?.hairColor   || '#3E2723';
+      const outfitColor = u.avatarCustomization?.clothingColor || '#E91E8C';
+      const hairStyle   = u.avatarCustomization?.top         || 'bun';
+      const outfitStyle = u.avatarCustomization?.clothing    || 'graphicShirt';
+
+      document.getElementById('hairStyle').value   = hairStyle;
+      document.getElementById('outfitStyle').value = outfitStyle;
+
+      // Activate swatches
+      selectSwatch('skinSwatches',   skinColor);
+      selectSwatch('hairSwatches',   hairColor);
+      selectSwatch('outfitSwatches', outfitColor);
+
+      // Activate cards
+      selectCard('hairStyleCards',   hairStyle);
+      selectCard('outfitStyleCards', outfitStyle);
+
+      // Reset to first tab
+      switchTab('appearance');
+
+      previewAvatar();
+      document.getElementById('customizerModal').style.display = 'flex';
+    }
+
+    function closeCustomizer() {
+      document.getElementById('customizerModal').style.display = 'none';
+    }
+
+    function previewAvatar() {
+      const skinColor   = document.getElementById('skinColor').value;
+      const hairStyle   = document.getElementById('hairStyle').value;
+      const hairColor   = document.getElementById('hairColor').value;
+      const outfitStyle = document.getElementById('outfitStyle').value;
+      const outfitColor = document.getElementById('outfitColor').value;
+      const weight = parseInt(document.getElementById('profileWeight').value) || 60;
+
+      const u = API.getUser() || {};
+      const previewUser = {
+        ...u,
+        avatarCustomization: { skinColor, hairColor, top: hairStyle, clothing: outfitStyle, clothingColor: outfitColor },
+        physicalProfile: { weight }
+      };
+
+      const svg = generateAvatar(previewUser);
+      const m1 = document.getElementById('previewAvatarMount');
+      const m2 = document.getElementById('previewAvatarMount2');
+      if (m1) m1.innerHTML = svg;
+      if (m2) m2.innerHTML = svg;
+    }
+
+    async function saveProfile(event) {
+      event.preventDefault();
+
+      const age           = parseInt(document.getElementById('profileAge').value);
+      const weight        = parseInt(document.getElementById('profileWeight').value);
+      const height        = parseInt(document.getElementById('profileHeight').value);
+      const activityLevel = document.getElementById('profileActivity').value;
+
+      const skinColor   = document.getElementById('skinColor').value;
+      const hairStyle   = document.getElementById('hairStyle').value;
+      const hairColor   = document.getElementById('hairColor').value;
+      const outfitStyle = document.getElementById('outfitStyle').value;
+      const outfitColor = document.getElementById('outfitColor').value;
+
+      try {
+        const data = await API.put('/auth/profile', {
+          age,
+          physicalProfile: { weight, height, activityLevel },
+          avatarCustomization: { skinColor, hairColor, top: hairStyle, clothing: outfitStyle, clothingColor: outfitColor }
+        });
+
+        API.setAuth(API.getToken(), data.user);
+        showToast('Avatar saved! Looking great 🎨', 'success');
+        closeCustomizer();
+
+        updateAvatarDisplay();
+        updateHydrationTargetText();
+        document.getElementById('welcomeText').textContent = `${greeting}, ${data.user.name}! 🌸`;
+
+        loadPhase();
+      } catch (err) {
+        showToast(err.message || 'Failed to save settings', 'error');
+      }
+    }
+
+    initWaterTracker();
+    loadPhase();
+  </script>
+</body>
+</html>

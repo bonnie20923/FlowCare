@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rewards — FlowCare 🌸</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .avatar-showcase { background: var(--gradient); border-radius: var(--radius); padding: 32px; color: white; text-align: center; margin-bottom: 24px; position: relative; overflow: hidden; }
+    .avatar-showcase::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%); }
+    .avatar-showcase-inner { position: relative; z-index: 1; }
+    .avatar-showcase h2 { font-size: 24px; font-weight: 800; margin-top: 12px; }
+    .avatar-showcase p { font-size: 14px; opacity: 0.85; margin-top: 6px; }
+    .xp-bar-container { background: rgba(255,255,255,0.2); border-radius: 10px; height: 12px; margin: 16px 0 6px; overflow: hidden; }
+    .xp-bar { height: 100%; background: white; border-radius: 10px; transition: width 1s ease; }
+    .xp-label { font-size: 12px; opacity: 0.8; }
+    .streak-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    .streak-item { background: white; border: 2px solid var(--pink-soft); border-radius: var(--radius); padding: 20px; text-align: center; }
+    .streak-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+    .streak-count { font-size: 36px; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .streak-name { font-size: 12px; color: var(--text-light); font-weight: 600; margin-top: 4px; }
+    .streak-fire { color: var(--warning); font-size: 14px; margin-top: 4px; display: block; }
+    .badges-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    
+    /* Vertical Winding Path */
+    .roadmap-container { position: relative; padding: 20px 0; margin-bottom: 24px; display: flex; flex-direction: column; align-items: center; }
+    .level-node-v { position: relative; display: flex; align-items: center; gap: 16px; margin-bottom: 40px; z-index: 2; width: 100%; max-width: 300px; }
+    .level-node-v:nth-child(even) { flex-direction: row-reverse; text-align: right; }
+    .level-circle-v { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; border: 4px solid var(--pink-border); background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform 0.2s; flex-shrink: 0; }
+    .level-circle-v.done { background: var(--gradient); color: white; border-color: transparent; }
+    .level-circle-v.current { background: var(--pink-soft); color: var(--pink-deep); border-color: var(--pink-mid); animation: pulse 2s infinite; transform: scale(1.1); }
+    .level-circle-v.locked { background: #F5F5F5; color: var(--text-light); }
+    .level-info-v { display: flex; flex-direction: column; }
+    .level-label-v { font-size: 15px; font-weight: 800; color: var(--text-dark); }
+    .level-desc-v { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+    .reward-badge { display: inline-block; padding: 4px 10px; background: #FFF5FA; border: 1px solid var(--pink-border); border-radius: 12px; font-size: 11px; font-weight: 700; color: var(--pink-deep); margin-top: 6px; }
+    .level-path-svg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 100%; z-index: 1; pointer-events: none; }
+    
+    /* Cosmetic Locker */
+    .locker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .locker-item { border: 2px solid var(--pink-pale); border-radius: 16px; padding: 16px; text-align: center; position: relative; background: white; }
+    .locker-item.locked { opacity: 0.7; background: #fafafa; }
+    .locker-item.claimed { border-color: var(--success); background: #f0fdf4; }
+    .locker-icon { font-size: 36px; margin-bottom: 8px; display: block; }
+    .locker-title { font-size: 13px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+    .locker-req { font-size: 11px; color: var(--text-light); margin-bottom: 12px; }
+    .avatar-moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .mood-preview { text-align: center; padding: 12px; border-radius: var(--radius-sm); border: 2px solid var(--pink-soft); }
+    .mood-preview.current { border-color: var(--pink-mid); background: var(--pink-pale); }
+    .mood-preview-label { font-size: 11px; font-weight: 700; color: var(--pink-mid); margin-top: 6px; }
+    .mood-preview-desc { font-size: 10px; color: var(--text-light); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="navbarMount"></div>
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+    <main class="main-content page-enter">
+      <div class="section-header" style="margin-bottom:12px;">
+        <div class="section-title">🎮 Rewards & Progress</div>
+        <div class="section-subtitle">Your health journey, gamified. Keep your streak going!</div>
+      </div>
+
+      <!-- How it works -->
+      <div style="background: white; border: 2px solid var(--pink-soft); border-radius: 16px; padding: 16px; margin-bottom: 24px;">
+        <h4 style="font-size: 14px; font-weight: 800; color: var(--text-dark); margin-bottom: 8px;">ℹ️ How FlowCare Rewards Work</h4>
+        <div style="font-size: 13px; color: var(--text-mid); line-height: 1.5; display:flex; flex-direction:column; gap:8px;">
+          <div><strong style="color:var(--pink-deep);">Level & XP:</strong> You gain XP by completing daily habits (like exercising). Every 100 XP levels you up. Reaching higher levels permanently unlocks new Cosmetics in the Locker below!</div>
+          <div><strong style="color:var(--pink-deep);">Health Score:</strong> This score (0-100) measures your current streak. Keeping it high unlocks "Glowing" Flora. If you miss days, your score drops and Flora becomes "Tired".</div>
+        </div>
+      </div>
+
+      <!-- Avatar Showcase -->
+      <div class="avatar-showcase">
+        <div class="avatar-showcase-inner">
+          <div id="avatarShowcase" class="floating" style="display:inline-block"></div>
+          <h2 id="avatarGreeting">Loading your avatar...</h2>
+          <p id="avatarMoodDesc">Your avatar reflects your health journey</p>
+          <div class="xp-bar-container">
+            <div class="xp-bar" id="xpBar" style="width:50%"></div>
+          </div>
+          <div class="xp-label" id="xpLabel">Loading XP...</div>
+        </div>
+      </div>
+
+      <!-- Vertical Cycle Journey -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">🗺️ Your Monthly Cycle Journey</div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:24px;text-align:center;">Follow along with your body's natural 28-day cycle. This roadmap resets every month!</p>
+        <div class="roadmap-container" id="cyclePath">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- Cosmetic Reward Locker -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">🛍️ Cosmetic Locker</div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:16px">Claim unlocked styles and hairstyles for your avatar!</p>
+        <div class="locker-grid" id="lockerGrid">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- Streaks -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">🔥 Active Streaks</div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:16px">Complete daily habits to grow your streaks. Miss a day and your streak resets!</p>
+        <div class="streak-grid" id="streakGrid">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <!-- Avatar Moods -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">💫 Flora's Moods — Unlock them all!</div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:16px">Your avatar's appearance changes as your health score improves</p>
+        <div class="avatar-moods" id="avatarMoods"></div>
+      </div>
+
+      <!-- Badges -->
+      <div class="card">
+        <div class="card-title">🏆 Badges Collection</div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:20px">Earn badges by building healthy habits and hitting milestones</p>
+        <div class="badges-grid" id="badgesGrid">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    const user = API.getUser();
+    document.getElementById('navbarMount').innerHTML = buildNavbar('gamification');
+    document.getElementById('sidebarMount').innerHTML = buildSidebar('gamification');
+    document.body.insertAdjacentHTML('beforeend', buildMobileNav('gamification'));
+
+    const CYCLE_PHASES = [
+      { id: 'menstrual', step: 1, label: 'Menstrual Phase 🩸', desc: 'Days 1-5 • Rest & Recover' },
+      { id: 'follicular', step: 2, label: 'Follicular Phase 🌱', desc: 'Days 6-13 • Energy Rising' },
+      { id: 'ovulation', step: 3, label: 'Ovulation Phase ⚡', desc: 'Day 14 • Peak Energy' },
+      { id: 'luteal', step: 4, label: 'Luteal Phase 🌙', desc: 'Days 15-28 • Slow Down' },
+    ];
+
+    const COSMETICS = [
+      { id: 'lvl2', xpReq: 100, icon: '🎀', title: 'Cute Bun & Hoodie', desc: 'Unlock with 100 XP' },
+      { id: 'lvl3', xpReq: 200, icon: '😉', title: 'Wink & Sporty', desc: 'Unlock with 200 XP' },
+      { id: 'lvl4', xpReq: 300, icon: '👘', title: 'Hearts & Traditional', desc: 'Unlock with 300 XP' },
+    ];
+
+    const MOOD_INFO = {
+      tired: { label: 'Tired Flora', desc: 'Score 0-39', score: '0-39' },
+      neutral: { label: 'Neutral Flora', desc: 'Score 40-64', score: '40-64' },
+      happy: { label: 'Happy Flora', desc: 'Score 65-84', score: '65-84' },
+      glowing: { label: 'Glowing Flora ✨', desc: 'Score 85-100', score: '85+' }
+    };
+
+    async function loadGamification() {
+      try {
+        const data = await API.get('/gamification/status');
+        const g = data.gamification;
+        const avatar = data.avatar;
+        const currentLevel = g.level || 1;
+        const xp = g.xp || 0;
+        const xpForNext = (currentLevel * 100);
+        const xpProgress = ((xp % 100) / 100) * 100;
+
+        // Avatar showcase — RPM 3D image if available, SVG fallback
+        const fullUser = API.getUser();
+        document.getElementById('avatarShowcase').innerHTML = renderUserAvatar(fullUser, 120);
+        document.getElementById('avatarGreeting').textContent = `Total XP: ${xp}`;
+        document.getElementById('avatarMoodDesc').textContent = `Health Score: ${g.healthScore}/100 • Unlocks new styles below!`;
+        document.getElementById('xpBar').style.width = `${xpProgress}%`;
+        document.getElementById('xpLabel').textContent = `${xp % 100}/100 XP to next cosmetic rank`;
+
+        // Fetch current phase for the Cycle Journey
+        let currentPhaseId = 'menstrual';
+        let currentStep = 1;
+        try {
+          const phaseData = await API.get('/cycle/phase');
+          currentPhaseId = phaseData.phase || 'menstrual';
+          if (currentPhaseId === 'unknown') currentPhaseId = 'menstrual';
+        } catch (e) { }
+
+        const stepMap = { 'menstrual': 1, 'follicular': 2, 'ovulation': 3, 'luteal': 4 };
+        currentStep = stepMap[currentPhaseId] || 1;
+
+        // Cycle Path (Vertical Winding)
+        let levelHTML = `
+          <svg class="level-path-svg" viewBox="0 0 100 300" preserveAspectRatio="none">
+            <path d="M50,0 Q80,50 50,100 T50,200 Q20,250 50,300" fill="none" stroke="var(--pink-pale)" stroke-width="6" stroke-linecap="round" />
+            <path d="M50,0 Q80,50 50,100 T50,200 Q20,250 50,300" fill="none" stroke="url(#grad1)" stroke-width="6" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="${(1 - (currentStep/4)) * 1000}" />
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:var(--pink-deep);stop-opacity:1" />
+                <stop offset="100%" style="stop-color:var(--pink-soft);stop-opacity:1" />
+              </linearGradient>
+            </defs>
+          </svg>
+        `;
+        CYCLE_PHASES.forEach((p) => {
+          const isDone = currentStep > p.step;
+          const isCurrent = currentStep === p.step;
+          levelHTML += `
+            <div class="level-node-v">
+              <div class="level-circle-v ${isDone ? 'done' : isCurrent ? 'current' : 'locked'}">${isDone ? '✓' : p.step}</div>
+              <div class="level-info-v">
+                <div class="level-label-v">${p.label}</div>
+                <div class="level-desc-v">${p.desc}</div>
+              </div>
+            </div>`;
+        });
+        document.getElementById('cyclePath').innerHTML = levelHTML;
+
+        // Cosmetic Locker
+        document.getElementById('lockerGrid').innerHTML = COSMETICS.map(c => {
+          const isUnlocked = xp >= c.xpReq;
+          const isClaimed = g.claimedCosmetics && g.claimedCosmetics.includes(c.id);
+          let btnHtml = '';
+          if (!isUnlocked) {
+            btnHtml = `<button class="btn btn-outline btn-sm btn-full" disabled>🔒 Need ${c.xpReq} XP</button>`;
+          } else if (isClaimed) {
+            btnHtml = `<button class="btn btn-primary btn-sm btn-full" disabled style="background:var(--success);border-color:var(--success);">✅ Claimed</button>`;
+          } else {
+            btnHtml = `<button class="btn btn-primary btn-sm btn-full" onclick="claimCosmetic('${c.id}')">🎁 Claim Reward</button>`;
+          }
+
+          return `
+            <div class="locker-item ${!isUnlocked ? 'locked' : isClaimed ? 'claimed' : ''}">
+              <span class="locker-icon">${c.icon}</span>
+              <div class="locker-title">${c.title}</div>
+              <div class="locker-req">${c.desc}</div>
+              ${btnHtml}
+            </div>
+          `;
+        }).join('');
+
+        // Streaks
+        const streaks = g.streaks;
+        document.getElementById('streakGrid').innerHTML = `
+          <div class="streak-item">
+            <span class="streak-icon">🥗</span>
+            <div class="streak-count">${streaks.nutrition || 0}</div>
+            <div class="streak-name">Nutrition Streak</div>
+            <span class="streak-fire">${streaks.nutrition >= 7 ? '🔥🔥🔥 On fire!' : streaks.nutrition >= 3 ? '🔥 Keep going!' : 'Start your streak!'}</span>
+          </div>
+          <div class="streak-item">
+            <span class="streak-icon">💧</span>
+            <div class="streak-count">${streaks.hydration || 0}</div>
+            <div class="streak-name">Hydration Streak</div>
+            <span class="streak-fire">${streaks.hydration >= 7 ? '🔥🔥🔥 On fire!' : streaks.hydration >= 3 ? '🔥 Keep going!' : 'Start your streak!'}</span>
+          </div>
+          <div class="streak-item">
+            <span class="streak-icon">🧘</span>
+            <div class="streak-count">${streaks.exercise || 0}</div>
+            <div class="streak-name">Exercise Streak</div>
+            <span class="streak-fire">${streaks.exercise >= 7 ? '🔥🔥🔥 On fire!' : streaks.exercise >= 3 ? '🔥 Keep going!' : 'Start your streak!'}</span>
+          </div>`;
+
+        // Avatar moods
+        const currentMood = avatar.mood || 'happy';
+        document.getElementById('avatarMoods').innerHTML = Object.entries(MOOD_INFO).map(([mood, info]) => `
+          <div class="mood-preview ${mood === currentMood ? 'current' : ''}">
+            ${generateAvatar(mood, 1)}
+            <div class="mood-preview-label">${info.label}</div>
+            <div class="mood-preview-desc">Score ${info.score}</div>
+            ${mood === currentMood ? '<div style="font-size:10px;color:var(--pink-mid);font-weight:700;margin-top:4px">← You are here!</div>' : ''}
+          </div>`).join('');
+
+        // Badges
+        const allBadges = data.allBadges || [];
+        document.getElementById('badgesGrid').innerHTML = allBadges.map(b => `
+          <div class="badge-item ${b.earned ? 'earned' : 'locked'}">
+            <span class="badge-emoji">${b.emoji || '🏅'}</span>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-desc">${b.desc}</div>
+            ${!b.earned ? '<div style="font-size:10px;color:var(--text-light);margin-top:4px">🔒 Locked</div>' : ''}
+          </div>`).join('');
+
+      } catch(e) { showToast('Failed to load rewards', 'error'); }
+    }
+
+    async function claimCosmetic(id) {
+      try {
+        const res = await API.post('/gamification/claim', { item: id });
+        showToast('Cosmetics claimed! You can now use them in the avatar customizer. 👗', 'success');
+        
+        const u = API.getUser();
+        if (!u.gamification.claimedCosmetics) u.gamification.claimedCosmetics = [];
+        u.gamification.claimedCosmetics.push(id);
+        API.setAuth(API.getToken(), u);
+
+        loadGamification();
+      } catch(err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    loadGamification();
+  </script>
+</body>
+</html>

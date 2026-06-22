@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Your Avatar — FlowCare 🌸</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    body { background: linear-gradient(160deg,#FFF0F8 0%,#F8E8FF 40%,#FCE4F0 100%); min-height:100vh; display:flex; flex-direction:column; }
+    .page-header { text-align:center; padding:40px 20px 0; }
+    .page-header h1 { font-size:32px; font-weight:800; color:var(--text-dark); margin:0 0 8px; }
+    .page-header h1 span { background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .page-header p { color:var(--text-mid); font-size:15px; margin:0; }
+    .setup-container { max-width:1020px; width:100%; margin:32px auto 60px; padding:0 20px; display:grid; grid-template-columns:320px 1fr; gap:32px; align-items:start; }
+    .preview-col { background:white; border-radius:28px; padding:36px 28px; text-align:center; box-shadow:0 10px 40px rgba(123,17,85,0.08); border:2px solid #FDDFF0; position:sticky; top:32px; }
+    .preview-name { font-size:20px; font-weight:800; color:var(--pink-deep); margin-bottom:20px; }
+    #avatarPreview { width:220px; height:220px; border-radius:50%; object-fit:contain; background:linear-gradient(135deg,#FFF5FA 0%,#FCE4F0 100%); box-shadow:0 8px 32px rgba(181,23,78,0.18); border:5px solid white; display:block; margin:0 auto; transition:opacity 0.3s; }
+    .preview-hint { color:var(--text-mid); font-size:13px; margin-top:16px; line-height:1.5; }
+    .btn-finish { margin-top:24px; width:100%; font-size:16px; padding:14px; border-radius:20px; }
+    .customizer-col { background:white; border-radius:28px; box-shadow:0 10px 40px rgba(123,17,85,0.08); border:2px solid #FDDFF0; overflow:hidden; }
+    .tabs { display:flex; border-bottom:2px solid #FDE8F4; padding:0 8px; }
+    .tab-btn { padding:16px 20px; border:none; background:none; font-size:14px; font-weight:700; color:var(--text-mid); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; transition:all 0.2s; white-space:nowrap; }
+    .tab-btn.active { color:var(--pink-deep); border-bottom-color:var(--pink-deep); }
+    .tab-btn:hover:not(.active) { color:var(--text-dark); background:#FFF5FA; }
+    .tab-pane { display:none; padding:28px; animation:fadeInUp 0.25s ease; }
+    .tab-pane.active { display:block; }
+    .ctrl-group { margin-bottom:24px; }
+    .ctrl-label { display:block; font-size:12px; font-weight:800; color:var(--text-mid); letter-spacing:0.8px; text-transform:uppercase; margin-bottom:12px; }
+    .swatch-row { display:flex; gap:10px; flex-wrap:wrap; }
+    .swatch { width:36px; height:36px; border-radius:50%; cursor:pointer; border:3px solid transparent; transition:transform 0.2s; }
+    .swatch:hover { transform:scale(1.12); }
+    .swatch.active { border-color:var(--pink-deep); transform:scale(1.12); box-shadow:0 2px 10px rgba(0,0,0,0.2); }
+    .option-grid { display:flex; flex-wrap:wrap; gap:8px; }
+    .opt-pill { padding:8px 14px; border-radius:999px; border:2px solid #eee; font-size:13px; font-weight:600; cursor:pointer; color:var(--text-dark); background:#fafafa; transition:all 0.15s; display:flex; align-items:center; gap:5px; }
+    .opt-pill:hover { border-color:#FBBDD9; background:#FFF5FA; }
+    .opt-pill.active { border-color:var(--pink-deep); background:#FDECF5; color:var(--pink-deep); }
+    .form-group { margin-bottom:18px; }
+    .form-label { font-size:13px; font-weight:700; color:var(--text-mid); display:block; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; }
+    @media(max-width:800px){ .setup-container{grid-template-columns:1fr;} .preview-col{position:static;} }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Design Your <span>Avatar</span> 🌸</h1>
+  <p>Customize your cute girly companion — she's totally you!</p>
+</div>
+
+<div class="setup-container">
+  <div class="preview-col">
+    <p class="preview-name">Your Flora ✨</p>
+    <img id="avatarPreview" alt="Live Preview" style="opacity:0.3;" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23fce4ec'/%3E%3Ctext x='50' y='58' text-anchor='middle' font-size='36'%3E🌸%3C/text%3E%3C/svg%3E"/>
+    <p class="preview-hint">Tap any option to see your avatar update instantly!</p>
+    <button class="btn btn-primary btn-finish" onclick="switchTab('profile')">Next → Health Profile</button>
+  </div>
+
+  <div class="customizer-col">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnHair" onclick="switchTab('hair')">💇 Hair</button>
+      <button class="tab-btn" id="tabBtnFace" onclick="switchTab('face')">😊 Face</button>
+      <button class="tab-btn" id="tabBtnOutfit" onclick="switchTab('outfit')">👗 Outfit</button>
+      <button class="tab-btn" id="tabBtnProfile" onclick="switchTab('profile')">📋 Profile</button>
+    </div>
+
+    <div class="tab-pane active" id="pane-hair">
+      <div class="ctrl-group"><label class="ctrl-label">Hairstyle</label><div class="option-grid" id="hairGrid"></div></div>
+      <div class="ctrl-group"><label class="ctrl-label">Hair Color</label><div class="swatch-row" id="hairColorGrid"></div></div>
+      <div class="ctrl-group"><label class="ctrl-label">Skin Tone</label><div class="swatch-row" id="skinGrid"></div></div>
+    </div>
+
+    <div class="tab-pane" id="pane-face">
+      <div class="ctrl-group"><label class="ctrl-label">Eyes</label><div class="option-grid" id="eyeGrid"></div></div>
+      <div class="ctrl-group"><label class="ctrl-label">Eyebrows</label><div class="option-grid" id="browGrid"></div></div>
+      <div class="ctrl-group"><label class="ctrl-label">Mouth</label><div class="option-grid" id="mouthGrid"></div></div>
+    </div>
+
+    <div class="tab-pane" id="pane-outfit">
+      <div class="ctrl-group"><label class="ctrl-label">Outfit Style</label><div class="option-grid" id="clothingGrid"></div></div>
+      <div class="ctrl-group"><label class="ctrl-label">Outfit Color</label><div class="swatch-row" id="clothingColorGrid"></div></div>
+    </div>
+
+    <div class="tab-pane" id="pane-profile">
+      <form onsubmit="saveSetup(event)">
+        <div class="form-group"><label class="form-label">Age</label><input type="number" id="profileAge" class="form-input" min="10" max="100" value="22" required/></div>
+        <div class="form-group"><label class="form-label">Weight (kg)</label><input type="number" id="profileWeight" class="form-input" min="20" max="250" value="60" required/></div>
+        <div class="form-group"><label class="form-label">Height (cm)</label><input type="number" id="profileHeight" class="form-input" min="80" max="250" value="160" required/></div>
+        <div class="form-group">
+          <label class="form-label">Activity Level</label>
+          <select id="profileActivity" class="form-input">
+            <option value="sedentary">Sedentary</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="active">Active</option>
+          </select>
+        </div>
+        <button type="submit" id="saveBtn" class="btn btn-primary" style="width:100%;margin-top:20px;padding:15px;font-size:16px;border-radius:18px;">
+          🌸 Save &amp; Start Your Journey
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+window.onload = function() {
+  if (!requireAuth()) return;
+  const user = API.getUser();
+
+  let C = {
+    skinColor: 'edb98a',
+    top: 'longButNotTooLong',
+    hairColor: 'a55728',
+    eyes: 'happy',
+    eyebrows: 'default',
+    mouth: 'smile',
+    clothing: 'collarAndSweater',
+    clothingColor: 'ffafb9'
+  };
+  if (user && user.avatarCustomization && user.avatarCustomization.top) {
+    C = Object.assign({}, C, user.avatarCustomization);
+  }
+
+  // Map legacy value
+  if (C.clothing === 'collarSweater') {
+    C.clothing = 'collarAndSweater';
+  }
+  if (!C.clothingColor) {
+    C.clothingColor = 'ffafb9';
+  }
+
+  const OPTS = {
+    top: [
+      { val: 'longButNotTooLong', label: 'Long & Flowy',   emoji: '👱‍♀️' },
+      { val: 'straight01',        label: 'Straight',        emoji: '💁‍♀️' },
+      { val: 'straight02',        label: 'Silky',           emoji: '✨' },
+      { val: 'bun',               label: 'Cute Bun',        emoji: '🎀' },
+      { val: 'curly',             label: 'Curly',           emoji: '🌀' },
+      { val: 'curvy',             label: 'Curvy',           emoji: '🌊' },
+      { val: 'bigHair',           label: 'Big Hair',        emoji: '💃' },
+      { val: 'bob',               label: 'Bob',             emoji: '💫' },
+      { val: 'miaWallace',        label: 'Mia',             emoji: '🖤' },
+      { val: 'frida',             label: 'Frida',           emoji: '🌺' },
+      { val: 'fro',               label: 'Natural Fro',     emoji: '🌟' },
+      { val: 'dreads',            label: 'Locs',            emoji: '🌿' }
+    ],
+    hairColor: [
+      { val: 'a55728', hex: '#a55728', label: 'Auburn' },
+      { val: '2c1b18', hex: '#2c1b18', label: 'Black' },
+      { val: 'b58143', hex: '#b58143', label: 'Blonde' },
+      { val: 'd6b370', hex: '#d6b370', label: 'Golden' },
+      { val: '724133', hex: '#724133', label: 'Brown' },
+      { val: '4a312c', hex: '#4a312c', label: 'Dark Brown' },
+      { val: 'f59797', hex: '#f59797', label: 'Pastel Pink' },
+      { val: 'ecdcbf', hex: '#ecdcbf', label: 'Platinum', border: '#ccc' },
+      { val: 'c93305', hex: '#c93305', label: 'Red' },
+      { val: 'e8e1e1', hex: '#e8e1e1', label: 'Silver', border: '#ccc' }
+    ],
+    skinColor: [
+      { val: 'f8d25c', hex: '#f8d25c', label: 'Fair' },
+      { val: 'ffdbb4', hex: '#ffdbb4', label: 'Light' },
+      { val: 'edb98a', hex: '#edb98a', label: 'Warm' },
+      { val: 'd08b5b', hex: '#d08b5b', label: 'Tan' },
+      { val: 'ae5d29', hex: '#ae5d29', label: 'Bronze' },
+      { val: '614335', hex: '#614335', label: 'Deep' }
+    ],
+    eyes: [
+      { val: 'happy',     label: 'Happy',      emoji: '😊' },
+      { val: 'default',   label: 'Bright Eyes',emoji: '👀' },
+      { val: 'closed',    label: 'Gentle',     emoji: '😌' },
+      { val: 'wink',      label: 'Playful',    emoji: '😉' },
+      { val: 'winkWacky', label: 'Wacky Wink', emoji: '😜' },
+      { val: 'side',      label: 'Glance',     emoji: '😏' },
+      { val: 'hearts',    label: 'Lovely',     emoji: '😍' },
+      { val: 'cry',       label: 'Soft Tears', emoji: '🥺' },
+      { val: 'surprised', label: 'Gasp',       emoji: '😲' },
+      { val: 'eyeRoll',   label: 'Sassy',      emoji: '🙄' },
+      { val: 'squint',    label: 'Squint',     emoji: '😑' }
+    ],
+    eyebrows: [
+      { val: 'default',        label: 'Natural', emoji: '🙂' },
+      { val: 'defaultNatural', label: 'Soft',    emoji: '✨' },
+      { val: 'raisedExcited',  label: 'Excited', emoji: '😄' },
+      { val: 'upDown',         label: 'One-Up',  emoji: '🤨' },
+      { val: 'sadConcerned',   label: 'Worried', emoji: '😟' }
+    ],
+    mouth: [
+      { val: 'smile',      label: 'Smile',    emoji: '😊' },
+      { val: 'default',    label: 'Normal',   emoji: '😐' },
+      { val: 'eating',     label: 'Eating',   emoji: '😋' },
+      { val: 'grimace',    label: 'Grimace',  emoji: '😬' },
+      { val: 'sad',        label: 'Sad',      emoji: '😟' },
+      { val: 'screamOpen', label: 'Gasp',     emoji: '😱' },
+      { val: 'tongue',     label: 'Cheeky',   emoji: '😛' },
+      { val: 'twinkle',    label: 'Twinkle',  emoji: '🌟' }
+    ],
+    clothing: [
+      { val: 'collarAndSweater',  label: 'Sweater',     emoji: '🧶' },
+      { val: 'blazerAndShirt', label: 'Blazer',      emoji: '🧥' },
+      { val: 'graphicShirt',   label: 'Graphic Tee', emoji: '👕' },
+      { val: 'hoodie',         label: 'Hoodie',      emoji: '🤍' },
+      { val: 'overall',        label: 'Overalls',    emoji: '👗' },
+      { val: 'shirtCrewNeck',  label: 'Crew-neck',   emoji: '🎀' }
+    ],
+    clothingColor: [
+      { val: 'b1e2ff', hex: '#b1e2ff', label: 'Pastel Blue' },
+      { val: 'a7ffc4', hex: '#a7ffc4', label: 'Mint Green' },
+      { val: 'ffafb9', hex: '#ffafb9', label: 'Pastel Pink' },
+      { val: 'ff488e', hex: '#ff488e', label: 'Vibrant Pink' },
+      { val: 'ffffb1', hex: '#ffffb1', label: 'Soft Yellow' },
+      { val: 'ffffff', hex: '#ffffff', label: 'White', border: '#ccc' },
+      { val: '262e33', hex: '#262e33', label: 'Charcoal' },
+      { val: '65c9ff', hex: '#65c9ff', label: 'Sky Blue' },
+      { val: '5199e4', hex: '#5199e4', label: 'Royal Blue' },
+      { val: 'ff5c5c', hex: '#ff5c5c', label: 'Soft Red' }
+    ]
+  };
+
+  function buildUrl() {
+    return '/api/avatar-preview?' +
+      'seed=' + encodeURIComponent(user && user.name ? user.name : 'Flora') +
+      '&skinColor=' + C.skinColor +
+      '&top=' + C.top +
+      '&hairColor=' + C.hairColor +
+      '&eyes=' + C.eyes +
+      '&eyebrows=' + C.eyebrows +
+      '&mouth=' + C.mouth +
+      '&clothing=' + C.clothing +
+      '&clothesColor=' + C.clothingColor +
+      '&beardProbability=0' +
+      '&backgroundColor=transparent';
+  }
+
+  function updatePreview() {
+    var img = document.getElementById('avatarPreview');
+    img.style.opacity = '0.5';
+    img.onload = function() { img.style.opacity = '1'; };
+    img.onerror = function() { img.style.opacity = '1'; };
+    img.src = buildUrl();
+  }
+
+  window.setProp = function(key, val) {
+    C[key] = val;
+    renderAll();
+    updatePreview();
+  };
+
+  function renderSwatches(id, key, opts) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = opts.map(function(o) {
+      return '<div class="swatch ' + (C[key] === o.val ? 'active' : '') + '" ' +
+        'style="background:' + o.hex + ';' + (o.border ? 'border-color:' + o.border + ';' : '') + '" ' +
+        'onclick="setProp(\'' + key + '\',\'' + o.val + '\')" title="' + o.label + '"></div>';
+    }).join('');
+  }
+
+  function renderPills(id, key, opts) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = opts.map(function(o) {
+      return '<div class="opt-pill ' + (C[key] === o.val ? 'active' : '') + '" onclick="setProp(\'' + key + '\',\'' + o.val + '\')">' +
+        '<span>' + (o.emoji || '') + '</span><span>' + (o.label || o.val) + '</span></div>';
+    }).join('');
+  }
+
+  function renderAll() {
+    renderPills('hairGrid', 'top', OPTS.top);
+    renderSwatches('hairColorGrid', 'hairColor', OPTS.hairColor);
+    renderSwatches('skinGrid', 'skinColor', OPTS.skinColor);
+    renderPills('eyeGrid', 'eyes', OPTS.eyes);
+    renderPills('browGrid', 'eyebrows', OPTS.eyebrows);
+    renderPills('mouthGrid', 'mouth', OPTS.mouth);
+    renderPills('clothingGrid', 'clothing', OPTS.clothing);
+    renderSwatches('clothingColorGrid', 'clothingColor', OPTS.clothingColor);
+  }
+
+  window.switchTab = function(name) {
+    document.querySelectorAll('.tab-pane').forEach(function(p) { p.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    var pane = document.getElementById('pane-' + name);
+    if (pane) pane.classList.add('active');
+    var btn = document.getElementById('tabBtn' + name.charAt(0).toUpperCase() + name.slice(1));
+    if (btn) btn.classList.add('active');
+  };
+
+  window.saveSetup = async function(e) {
+    e.preventDefault();
+    var btn = document.getElementById('saveBtn');
+    btn.textContent = '🌸 Saving...'; btn.disabled = true;
+    try {
+      var res = await API.put('/auth/profile', {
+        age: parseInt(document.getElementById('profileAge').value),
+        physicalProfile: {
+          weight: parseInt(document.getElementById('profileWeight').value),
+          height: parseInt(document.getElementById('profileHeight').value),
+          activityLevel: document.getElementById('profileActivity').value
+        },
+        avatarCustomization: C
+      });
+      API.setAuth(API.getToken(), res.user);
+      showToast('Looking gorgeous! 🌸', 'success');
+      setTimeout(function() { window.location.href = '/dashboard'; }, 1000);
+    } catch (err) {
+      if (err.message === 'Invalid token' || err.message === 'No token provided') {
+        showToast('Session expired — please log in again 🌸', 'error');
+        API.clearAuth();
+        setTimeout(function() { window.location.href = '/'; }, 1200);
+        return;
+      }
+      showToast(err.message, 'error');
+      btn.textContent = '🌸 Save & Start Your Journey'; btn.disabled = false;
+    }
+  };
+
+  // Populate existing profile
+  if (user && user.age) document.getElementById('profileAge').value = user.age;
+  if (user && user.physicalProfile) {
+    document.getElementById('profileWeight').value = user.physicalProfile.weight || 60;
+    document.getElementById('profileHeight').value = user.physicalProfile.height || 160;
+    document.getElementById('profileActivity').value = user.physicalProfile.activityLevel || 'moderate';
+  }
+
+  renderAll();
+  updatePreview();
+};
+</script>
+</body>
+</html>

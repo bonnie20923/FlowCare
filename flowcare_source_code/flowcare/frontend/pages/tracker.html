@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cycle Tracker — FlowCare 🌸</title>
+  <link rel="stylesheet" href="/css/main.css"/>
+  <style>
+    .flow-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+    .flow-btn { padding: 8px 16px; border-radius: 20px; border: 2px solid var(--pink-border); background: white; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Poppins', sans-serif; color: var(--text-mid); }
+    .flow-btn.selected { background: var(--gradient); color: white; border-color: transparent; }
+    .prediction-card { background: linear-gradient(135deg, #E8EAF6, #F3E5F5); border-radius: var(--radius); padding: 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
+    .prediction-num { font-size: 13px; font-weight: 800; color: var(--pink-deep); background: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .prediction-info .pred-date { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+    .prediction-info .pred-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+    .history-item { display: flex; align-items: center; gap: 14px; padding: 14px; border-bottom: 1px solid var(--pink-pale); }
+    .history-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--pink-mid); flex-shrink: 0; }
+    .history-info { flex: 1; }
+    .history-date { font-size: 14px; font-weight: 600; }
+    .history-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+    .history-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 10px; }
+    
+    /* Calendar styles */
+    .calendar-container { background: white; border-radius: 20px; border: 2px solid var(--pink-pale); padding: 12px; }
+    .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .calendar-nav-btn { background: var(--pink-pale); border: none; width: 32px; height: 32px; border-radius: 50%; color: var(--pink-deep); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.2s; }
+    .calendar-nav-btn:hover { background: var(--pink-mid); color: white; }
+    .calendar-title { font-size: 16px; font-weight: 800; color: var(--text-dark); margin: 0; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .calendar-day-header { text-align: center; font-size: 10px; font-weight: 700; color: var(--text-mid); text-transform: uppercase; margin-bottom: 6px; }
+    .calendar-cell { min-height: 36px; padding: 4px 0; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; background: #fafafa; color: var(--text-dark); position: relative; }
+    .calendar-cell:hover { border-color: var(--pink-border); }
+    .calendar-cell.empty { background: transparent; cursor: default; }
+    .calendar-cell.today { border-color: var(--pink-deep); font-weight: 800; }
+    
+    /* Phase Indicators */
+    .cell-period { background: #FFE0E0 !important; color: #C62828 !important; }
+    .cell-predicted { background: transparent !important; border: 2px dashed #ffafb9 !important; color: var(--pink-deep) !important; }
+    .cell-ovulation { background: #FFF59D !important; color: #F57F17 !important; border-color: #FFEE58 !important; }
+    .cell-fertile { background: #E8F5E9 !important; color: #2E7D32 !important; }
+    
+    .cell-icon { font-size: 10px; position: absolute; bottom: 4px; }
+    
+    /* Modal styles */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 999; }
+    .modal-overlay.active { display: flex; }
+    .modal-content { background: white; border-radius: 24px; padding: 32px; width: 90%; max-width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); position: relative; animation: slideUp 0.3s ease; text-align: center; }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 24px; color: var(--text-light); cursor: pointer; }
+    
+    .legend-box { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; justify-content: center; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-mid); }
+    .legend-color { width: 12px; height: 12px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <div id="navbarMount"></div>
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+    <main class="main-content page-enter">
+      <div class="section-header" style="margin-bottom:12px;">
+        <div class="section-title">📅 Cycle Tracker</div>
+        <div class="section-subtitle">Log your period, track symptoms, and get predictions</div>
+      </div>
+
+      <!-- Educational Breakdown & Visual Cycle Ring -->
+      <div class="card" style="margin-bottom: 24px;">
+        <h4 style="font-size: 15px; font-weight: 800; color: var(--text-dark); margin-bottom: 20px; display:flex; align-items:center; gap:8px;">
+          <span>📘</span> Your 28-Day Cycle, Visualized
+        </h4>
+        <div style="display:flex; flex-wrap:wrap; gap:32px; align-items:center;">
+          <!-- Professional Oval Visualizer -->
+          <div style="flex:1; min-width:200px; display:flex; justify-content:center; position:relative;">
+            <!-- Cycle Ring using Conic Gradient -->
+            <div style="width: 220px; height: 220px; border-radius: 50%; background: conic-gradient(
+                #FF8DA1 0% 18%,      /* Menstrual: Soft Rose Pink */
+                #B3E5FC 18% 46%,     /* Follicular: Soft Sky Blue */
+                #FFE082 46% 50%,     /* Ovulation: Soft Warm Gold */
+                #E1BEE7 50% 100%     /* Luteal: Soft Lilac */
+              ); display:flex; align-items:center; justify-content:center; box-shadow: inset 0 0 20px rgba(255,255,255,0.5), 0 10px 30px rgba(123,17,85,0.1); transform: rotate(-90deg);">
+              <!-- Inner Cutout (Glass effect) -->
+              <div style="width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); transform: rotate(90deg); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                <div style="font-size:12px; font-weight:700; color:var(--text-light); text-transform:uppercase; letter-spacing:1px;">Average</div>
+                <div style="font-size:32px; font-weight:800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height:1;">28</div>
+                <div style="font-size:14px; font-weight:600; color:var(--text-mid);">Days</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Explanation Text -->
+          <div style="flex:2; min-width:280px; font-size: 13px; color: var(--text-mid); line-height: 1.6; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; gap:10px;">
+              <div style="width:16px; height:16px; border-radius:50%; background:#FF8DA1; flex-shrink:0; margin-top:2px;"></div>
+              <div><strong style="color:var(--text-dark);">Menstrual Phase (Days 1–5):</strong> Bleeding occurs. Estrogen and progesterone are at their lowest. Time to rest and recover.</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <div style="width:16px; height:16px; border-radius:50%; background:#B3E5FC; flex-shrink:0; margin-top:2px;"></div>
+              <div><strong style="color:var(--text-dark);">Follicular Phase (Days 6–13):</strong> Period has ended. Brain sends signals to grow a follicle (egg). Estrogen rises, giving energy.</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <div style="width:16px; height:16px; border-radius:50%; background:#FFE082; flex-shrink:0; margin-top:2px;"></div>
+              <div><strong style="color:var(--text-dark);">Ovulation Phase (Day 14):</strong> The egg is released. Estrogen peaks. You have your highest energy, metabolism, and confidence!</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <div style="width:16px; height:16px; border-radius:50%; background:#E1BEE7; flex-shrink:0; margin-top:2px;"></div>
+              <div><strong style="color:var(--text-dark);">Luteal Phase (Days 15–28):</strong> Body prepares for potential pregnancy. Progesterone rises, which can cause PMS. Cycle resets to Day 1 next!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px">
+        <!-- Log Period -->
+        <div class="card">
+          <div class="card-title">🩸 Log Your Period</div>
+          <div style="background:var(--pink-pale); padding:12px; border-radius:12px; font-size:12px; color:var(--text-mid); margin-bottom:16px;">
+            <strong>Why log this?</strong> Accurately logging your start dates helps train your personalized FlowCare AI model, enabling precise predictions for your ovulation window and future cycles.
+          </div>
+          <div class="form-group">
+            <label class="form-label">Period Start Date</label>
+            <input type="date" id="startDate" class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Period End Date (optional)</label>
+            <input type="date" id="endDate" class="form-input"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Flow Intensity</label>
+            <div class="flow-selector">
+              <button class="flow-btn" data-flow="spotting" onclick="selectFlow(this)">🔴 Spotting</button>
+              <button class="flow-btn selected" data-flow="light" onclick="selectFlow(this)">🟠 Light</button>
+              <button class="flow-btn" data-flow="medium" onclick="selectFlow(this)">🔴 Medium</button>
+              <button class="flow-btn" data-flow="heavy" onclick="selectFlow(this)">🔴 Heavy</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes (optional)</label>
+            <textarea id="cycleNotes" class="form-textarea" placeholder="How are you feeling? Any unusual symptoms?" style="min-height:80px"></textarea>
+          </div>
+          <button onclick="logPeriod()" class="btn btn-primary btn-full">Log Period 🌸</button>
+        </div>
+
+        <!-- Symptom Logger -->
+        <div class="card">
+          <div class="card-title">💊 Today's Symptoms</div>
+          <p style="font-size:12px;color:var(--text-light);margin-bottom:16px">Rate each symptom from 0 (none) to 5 (severe)</p>
+          <div id="symptomSliders">
+            <div class="symptom-row">
+              <span class="symptom-label">🤕 Cramps</span>
+              <input type="range" class="symptom-slider" min="0" max="5" value="0" oninput="updateSlider(this,'crampsVal')"/>
+              <span class="symptom-value" id="crampsVal">0</span>
+            </div>
+            <div class="symptom-row">
+              <span class="symptom-label">🎈 Bloating</span>
+              <input type="range" class="symptom-slider" min="0" max="5" value="0" oninput="updateSlider(this,'bloatingVal')"/>
+              <span class="symptom-value" id="bloatingVal">0</span>
+            </div>
+            <div class="symptom-row">
+              <span class="symptom-label">😔 Back Pain</span>
+              <input type="range" class="symptom-slider" min="0" max="5" value="0" oninput="updateSlider(this,'backPainVal')"/>
+              <span class="symptom-value" id="backPainVal">0</span>
+            </div>
+            <div class="symptom-row">
+              <span class="symptom-label">😴 Fatigue</span>
+              <input type="range" class="symptom-slider" min="0" max="5" value="0" oninput="updateSlider(this,'fatigueVal')"/>
+              <span class="symptom-value" id="fatigueVal">0</span>
+            </div>
+            <div class="symptom-row">
+              <span class="symptom-label">🤯 Headache</span>
+              <input type="range" class="symptom-slider" min="0" max="5" value="0" oninput="updateSlider(this,'headacheVal')"/>
+              <span class="symptom-value" id="headacheVal">0</span>
+            </div>
+            <div class="symptom-row">
+              <span class="symptom-label">😤 Mood Swings</span>
+              <input type="range" class="symptom-slider" min="0" max="5" value="0" oninput="updateSlider(this,'moodSwingsVal')"/>
+              <span class="symptom-value" id="moodSwingsVal">0</span>
+            </div>
+          </div>
+          <button onclick="logSymptoms()" class="btn btn-outline btn-full" style="margin-top:16px">Save Symptoms</button>
+        </div>
+      </div>
+
+      <!-- Interactive Calendar -->
+      <div class="card" style="margin-bottom:24px">
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <button class="calendar-nav-btn" onclick="changeMonth(-1)">❮</button>
+            <h3 class="calendar-title" id="calendarTitle">Month Year</h3>
+            <button class="calendar-nav-btn" onclick="changeMonth(1)">❯</button>
+          </div>
+          <div class="calendar-grid" id="calendarGrid">
+            <!-- Rendered via JS -->
+          </div>
+          <div class="legend-box">
+            <div class="legend-item"><div class="legend-color" style="background:#FFE0E0"></div> Logged Period</div>
+            <div class="legend-item"><div class="legend-color" style="border:2px dashed #ffafb9"></div> Predicted Period</div>
+            <div class="legend-item"><div class="legend-color" style="background:#FFF59D"></div> Ovulation</div>
+            <div class="legend-item"><div class="legend-color" style="background:#E8F5E9"></div> Fertile Window</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Predictions -->
+        <div class="card">
+          <div class="card-title">🔮 Next Period Predictions</div>
+          <div id="predictionsContainer">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
+
+        <!-- Cycle History -->
+        <div class="card">
+          <div class="card-title">📋 Cycle History</div>
+          <div id="historyContainer">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Calendar Day Check-in Modal -->
+  <div class="modal-overlay" id="calendarModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeCalendarModal()">×</button>
+      <div style="font-size:48px; margin-bottom:12px;">📅</div>
+      <h3 style="font-size:20px; font-weight:800; color:var(--text-dark); margin-bottom:8px;" id="modalDateTitle">Selected Date</h3>
+      <p style="font-size:14px; color:var(--text-mid); margin-bottom:16px;" id="modalStatusText">What would you like to log for this day?</p>
+      
+      <!-- Water Tracker in Modal -->
+      <div id="modalWaterTracker" style="background:#E3F2FD; border-radius:16px; padding:16px; margin-bottom:20px; border: 1.5px solid #BBDEFB; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+         <div style="font-weight:700; color:#1565C0; font-size:13px; margin-bottom:6px;">💧 Daily Hydration</div>
+         <div style="font-size:18px; font-weight:800; color:#0D47A1;" id="modalWaterStats">0 / 8 Glasses</div>
+         <div style="display:flex; gap:8px; margin-top:10px;">
+           <button class="btn btn-primary btn-sm" style="padding:5px 12px; background:#1976D2; border:none; font-size:12px;" onclick="addModalWater()">＋ Glass</button>
+           <button class="btn btn-outline btn-sm" style="padding:5px 10px; color:#1976D2; border-color:#1976D2; font-size:12px; background:transparent;" onclick="removeModalWater()">－</button>
+         </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <button class="btn btn-primary" onclick="setLogDateAndScroll()">🩸 Log Period Start</button>
+        <button class="btn btn-outline" onclick="setLogDateAndScroll()">💊 Log Symptoms</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    if (!requireAuth()) throw new Error();
+    const user = API.getUser();
+    document.getElementById('navbarMount').innerHTML = buildNavbar('tracker');
+    document.getElementById('sidebarMount').innerHTML = buildSidebar('tracker');
+    document.body.insertAdjacentHTML('beforeend', buildMobileNav('tracker'));
+
+    // Set default date to today
+    document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+
+    let selectedFlow = 'light';
+
+    function selectFlow(btn) {
+      document.querySelectorAll('.flow-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedFlow = btn.dataset.flow;
+    }
+
+    function updateSlider(input, labelId) {
+      document.getElementById(labelId).textContent = input.value;
+    }
+
+    async function logPeriod() {
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      const notes = document.getElementById('cycleNotes').value;
+      if (!startDate) return showToast('Please select a start date', 'error');
+      try {
+        await API.post('/cycle/log', { startDate, endDate: endDate || null, notes });
+        showToast('Period logged successfully! 🌸', 'success');
+        loadPredictions();
+        loadHistory();
+      } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    async function logSymptoms() {
+      const sliders = document.querySelectorAll('.symptom-slider');
+      const vals = [...sliders].map(s => parseInt(s.value));
+      const symptoms = { cramps: vals[0], bloating: vals[1], backPain: vals[2], fatigue: vals[3], headache: vals[4], moodSwings: vals[5] };
+      try {
+        await API.post('/symptoms/log', { date: new Date().toISOString(), symptoms, flow: selectedFlow });
+        showToast('Symptoms saved! 💊', 'success');
+      } catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // Calendar Logic
+    let currentCalDate = new Date();
+    let allCycleHistory = [];
+    let allPredictions = [];
+
+    function getUserId() {
+      const u = API.getUser();
+      return u ? (u._id || u.email || 'guest') : 'guest';
+    }
+
+    function toDateStringFromYYYYMMDD(dateStr) {
+      const parts = dateStr.split('-');
+      const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      return d.toDateString();
+    }
+
+    function getWaterLoggedKeyForDate(dateStr) {
+      const localDateStr = toDateStringFromYYYYMMDD(dateStr);
+      return `fc_${getUserId()}_water_logged_${localDateStr}`;
+    }
+
+    function getWaterGoal() {
+      const u = API.getUser();
+      const weight = u.physicalProfile?.weight || 60;
+      const calculatedGoal = Math.round(weight * 0.035 / 0.25);
+      const userWaterGoalKey = `fc_${getUserId()}_water_goal`;
+      const storedGoal = localStorage.getItem(userWaterGoalKey);
+      return storedGoal ? parseInt(storedGoal) : calculatedGoal;
+    }
+
+    function renderCalendar() {
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startingDay = firstDay.getDay(); // 0 is Sunday
+      const totalDays = lastDay.getDate();
+
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      document.getElementById('calendarTitle').textContent = `${monthNames[month]} ${year}`;
+
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      // Headers
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      days.forEach(d => {
+        grid.innerHTML += `<div class="calendar-day-header">${d}</div>`;
+      });
+
+      // Empties
+      for (let i = 0; i < startingDay; i++) {
+        grid.innerHTML += `<div class="calendar-cell empty"></div>`;
+      }
+
+      // Days
+      const today = new Date();
+      for (let i = 1; i <= totalDays; i++) {
+        const currentDate = new Date(year, month, i);
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+        
+        let classes = ['calendar-cell'];
+        let icon = '';
+        
+        if (currentDate.getDate() === today.getDate() && currentDate.getMonth() === today.getMonth() && currentDate.getFullYear() === today.getFullYear()) {
+          classes.push('today');
+        }
+
+        // Check history (logged periods)
+        let isLogged = false;
+        allCycleHistory.forEach(cycle => {
+          const start = new Date(cycle.startDate);
+          const end = cycle.endDate ? new Date(cycle.endDate) : new Date(start.getTime() + 4*24*60*60*1000);
+          if (currentDate >= start && currentDate <= end) {
+            isLogged = true;
+          }
+        });
+
+        // Check predictions
+        let isPredicted = false;
+        let isOvulation = false;
+        let isFertile = false;
+
+        allPredictions.forEach(pred => {
+          const start = new Date(pred.date);
+          const end = new Date(pred.estimatedEnd);
+          if (currentDate >= start && currentDate <= end) {
+            isPredicted = true;
+          }
+          // Rough estimate: ovulation is ~14 days before next period start
+          const ovulationDate = new Date(start.getTime() - 14*24*60*60*1000);
+          if (currentDate.toDateString() === ovulationDate.toDateString()) {
+            isOvulation = true;
+          }
+          // Fertile window: 5 days before ovulation
+          const fertileStart = new Date(ovulationDate.getTime() - 5*24*60*60*1000);
+          if (currentDate >= fertileStart && currentDate <= ovulationDate) {
+            isFertile = true;
+          }
+        });
+
+        if (isLogged) {
+          classes.push('cell-period');
+          icon = '🩸';
+        } else if (isPredicted) {
+          classes.push('cell-predicted');
+          icon = '🌸';
+        } else if (isOvulation) {
+          classes.push('cell-ovulation');
+          icon = '⚡';
+        } else if (isFertile) {
+          classes.push('cell-fertile');
+        }
+
+        // Check water logged
+        const waterLogged = parseInt(localStorage.getItem(getWaterLoggedKeyForDate(dateStr)) || '0');
+        let waterIndicator = '';
+        if (waterLogged > 0) {
+          waterIndicator = `<span style="position:absolute; top:2px; right:4px; font-size:9px; color:#2196F3;" title="${waterLogged} glasses logged">💧</span>`;
+        }
+
+        grid.innerHTML += `
+          <div class="${classes.join(' ')}" onclick="openCalendarModal('${dateStr}', ${isPredicted})">
+            ${i}
+            ${icon ? `<span class="cell-icon">${icon}</span>` : ''}
+            ${waterIndicator}
+          </div>
+        `;
+      }
+    }
+
+    function changeMonth(dir) {
+      currentCalDate.setMonth(currentCalDate.getMonth() + dir);
+      renderCalendar();
+    }
+
+    let selectedModalDateStr = '';
+
+    function openCalendarModal(dateStr, isPredicted) {
+      selectedModalDateStr = dateStr;
+      
+      const parts = dateStr.split('-');
+      const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      document.getElementById('modalDateTitle').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+      
+      let statusText = "What would you like to log for this day?";
+      if (isPredicted) {
+        statusText = "We predict your period might happen today. Is it on time?";
+      }
+      document.getElementById('modalStatusText').textContent = statusText;
+      
+      updateModalWaterUI();
+      document.getElementById('calendarModal').classList.add('active');
+    }
+
+    function updateModalWaterUI() {
+      const waterLogged = parseInt(localStorage.getItem(getWaterLoggedKeyForDate(selectedModalDateStr)) || '0');
+      const waterGoal = getWaterGoal();
+      document.getElementById('modalWaterStats').textContent = `${waterLogged} / ${waterGoal} Glasses`;
+    }
+
+    function addModalWater() {
+      const key = getWaterLoggedKeyForDate(selectedModalDateStr);
+      let waterLogged = parseInt(localStorage.getItem(key) || '0');
+      waterLogged += 1;
+      localStorage.setItem(key, waterLogged);
+      updateModalWaterUI();
+      renderCalendar();
+      showToast('Water logged for selected day! 🥤', 'success');
+    }
+
+    function removeModalWater() {
+      const key = getWaterLoggedKeyForDate(selectedModalDateStr);
+      let waterLogged = parseInt(localStorage.getItem(key) || '0');
+      if (waterLogged > 0) {
+        waterLogged -= 1;
+        localStorage.setItem(key, waterLogged);
+        updateModalWaterUI();
+        renderCalendar();
+      }
+    }
+
+    function closeCalendarModal() {
+      document.getElementById('calendarModal').classList.remove('active');
+    }
+
+    function setLogDateAndScroll() {
+      document.getElementById('startDate').value = selectedModalDateStr;
+      closeCalendarModal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function loadPredictions() {
+      try {
+        const preds = await API.get('/cycle/predict');
+        allPredictions = preds || [];
+        if (!preds.length) {
+          document.getElementById('predictionsContainer').innerHTML = `
+            <div class="alert alert-info">Log your period first to get predictions 🌸</div>`;
+        } else {
+          document.getElementById('predictionsContainer').innerHTML = preds.map((p, i) => `
+            <div class="prediction-card">
+              <div class="prediction-num">${i + 1}</div>
+              <div class="prediction-info">
+                <div class="pred-date">📅 ${formatDate(p.date)}</div>
+                <div class="pred-sub">Estimated end: ${formatDate(p.estimatedEnd)}</div>
+              </div>
+            </div>`).join('');
+        }
+        renderCalendar();
+      } catch(e) {
+        document.getElementById('predictionsContainer').innerHTML = `<div class="alert alert-info">Log your period to get predictions 🔮</div>`;
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const cycles = await API.get('/cycle/history');
+        allCycleHistory = cycles || [];
+        if (!cycles.length) {
+          document.getElementById('historyContainer').innerHTML = `<div class="alert alert-info">No cycle history yet. Log your first period! 🌸</div>`;
+        } else {
+          document.getElementById('historyContainer').innerHTML = cycles.map(c => `
+            <div class="history-item">
+              <div class="history-dot"></div>
+              <div class="history-info">
+                <div class="history-date">${formatDate(c.startDate)} ${c.endDate ? '→ ' + formatDate(c.endDate) : ''}</div>
+                <div class="history-sub">${daysAgo(c.startDate)} ${c.notes ? '• ' + c.notes : ''}</div>
+              </div>
+              ${c.isDelayed ? '<span class="history-badge" style="background:#FFE0E0;color:#C62828">Delayed</span>' : '<span class="history-badge" style="background:#E8F5E9;color:#2E7D32">On time</span>'}
+            </div>`).join('');
+        }
+        renderCalendar();
+      } catch(e) {
+        document.getElementById('historyContainer').innerHTML = '<div class="alert alert-info">No history yet 🌸</div>';
+      }
+    }
+
+    loadPredictions();
+    loadHistory();
+  </script>
+</body>
+</html>

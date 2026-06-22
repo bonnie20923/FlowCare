@@ -1,0 +1,53 @@
+{
+  "users": [
+    {
+      "name": "test",
+      "email": "test@flowcaaare.com",
+      "password": "$2b$12$hodBuqcqiyd7GPtjbOOWj.k.aNb/2dMLj2fe51.PgxYCbceZQHlwy",
+      "age": 25,
+      "condition": "general",
+      "avatar": {
+        "level": 1,
+        "mood": "happy",
+        "name": "Flora"
+      },
+      "avatarCustomization": {
+        "skinColor": "edb98a",
+        "top": "longButNotTooLong",
+        "hairColor": "a55728",
+        "eyes": "happy",
+        "eyebrows": "default",
+        "mouth": "smile",
+        "clothing": "collarAndSweater",
+        "clothingColor": "ff69b4"
+      },
+      "physicalProfile": {
+        "weight": 60,
+        "height": 160,
+        "activityLevel": "moderate"
+      },
+      "gamification": {
+        "healthScore": 50,
+        "streaks": {
+          "nutrition": 0,
+          "hydration": 0,
+          "exercise": 0,
+          "overall": 0
+        },
+        "badges": [],
+        "level": 1,
+        "xp": 0,
+        "lastActive": "2026-06-20T06:06:16.174Z"
+      },
+      "cycle": {
+        "averageCycleLength": 28,
+        "averagePeriodLength": 5
+      },
+      "_id": "7aeee04c9eae5e99",
+      "createdAt": "2026-06-20T07:33:13.034Z"
+    }
+  ],
+  "cycles": [],
+  "symptoms": [],
+  "moods": []
+}
